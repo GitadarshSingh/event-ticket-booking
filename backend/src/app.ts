@@ -3,6 +3,7 @@ import { getJwtSecret } from "./config/env";
 import { prisma } from "./db/prisma";
 import { AuthController } from "./controllers/auth.controller";
 import { errorHandler } from "./middleware/error-handler";
+import { notFoundHandler } from "./middleware/not-found";
 import { PrismaUserRepository } from "./repositories/prisma-user.repository";
 import { createAuthRouter } from "./routes/auth.routes";
 import { healthRouter } from "./routes/health.routes";
@@ -24,8 +25,9 @@ export function createApp() {
   app.use("/api", healthRouter);
   app.use("/api/auth", createAuthRouter(authController));
 
-  // Must be registered last, so it catches errors from every route
-  app.use(errorHandler);
+  // These two must come last, in this order
+  app.use(notFoundHandler); // no route matched → 404
+  app.use(errorHandler); // any error → { error: "..." }
 
   return app;
 }
