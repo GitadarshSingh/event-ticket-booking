@@ -25,35 +25,44 @@ declare global {
  */
 export function authenticate(jwtSecret: string): RequestHandler {
   return (req, _res, next) => {
-    const header = req.headers.authorization;
-    if (!header) {
-      throw new UnauthorizedError("Authentication token is missing");
-    }
-
-    const [scheme, token] = header.split(" ");
-    if (scheme !== "Bearer" || !token) {
-      throw new UnauthorizedError("Authorization header must look like: Bearer <token>");
-    }
-
-    let payload: string | jwt.JwtPayload;
-    try {
-      payload = jwt.verify(token, jwtSecret);
-    } catch (error) {
-      if (error instanceof jwt.TokenExpiredError) {
-        throw new UnauthorizedError("Token has expired, please log in again");
-      }
-      throw new UnauthorizedError("Invalid token");
-    }
-
-    if (
-      typeof payload === "string" ||
-      typeof payload.userId !== "string" ||
-      (payload.role !== "USER" && payload.role !== "ADMIN")
-    ) {
-      throw new UnauthorizedError("Invalid token");
-    }
-
-    req.user = { userId: payload.userId, role: payload.role };
+    const token = extractBearerToken(req.headers.authorization);
+    req.user = verifyToken(token, jwtSecret);
     next();
   };
+}
+
+/** Pulls the token out of "Bearer <token>", or throws 401. */
+function extractBearerToken(header: string | undefined): string {
+  if (!header) {
+    throw new UnauthorizedError("Authentication token is missing");
+  }
+
+  const [scheme, token] = header.split(" ");
+  if (scheme !== "Bearer" || !token) {
+    throw new UnauthorizedError("Authorization header must look like: Bearer <token>");
+  }
+  return token;
+}
+
+/** Verifies signature and expiry, then checks the payload has a user id and role. */
+function verifyToken(token: string, jwtSecret: string): AuthUser {
+  let payload: string | jwt.JwtPayload;
+  try {
+    payload = jwt.verify(token, jwtSecret);
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) {
+      throw new UnauthorizedError("Token has expired, please log in again");
+    }
+    throw new UnauthorizedError("Invalid token");
+  }
+
+  if (
+    typeof payload === "string" ||
+    typeof payload.userId !== "string" ||
+    (payload.role !== "USER" && payload.role !== "ADMIN")
+  ) {
+    throw new UnauthorizedError("Invalid token");
+  }
+
+  return { userId: payload.userId, role: payload.role };
 }
