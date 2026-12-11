@@ -1,4 +1,3 @@
-// Prisma schema: models (tables) Prompt 3 mein add honge
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,4 +5,66 @@ generator client {
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
+}
+
+/// USER = normal customer, ADMIN = can manage events
+enum Role {
+  USER
+  ADMIN
+}
+
+/// Lowercase so they match the API values exactly
+enum Category {
+  concert
+  conference
+  sports
+  theatre
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+}
+
+model Event {
+  id             String    @id @default(uuid())
+  eventCode      String    @unique
+  name           String
+  venue          String
+  category       Category
+  dateTime       DateTime
+  ticketPrice    Float
+  seatsAvailable Int
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  bookings       Booking[]
+
+  @@index([dateTime])
+  @@index([category])
+}
+
+model Booking {
+  id         String        @id @default(uuid())
+  userId     String
+  eventId    String
+  tickets    Int
+  totalPrice Float
+  status     BookingStatus @default(CONFIRMED)
+  bookedAt   DateTime      @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId, bookedAt])
+  @@index([eventId])
 }
