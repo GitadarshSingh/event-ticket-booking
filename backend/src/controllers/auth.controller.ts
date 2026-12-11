@@ -1,17 +1,7 @@
 import type { Request, Response } from "express";
-import type { ZodType } from "zod";
-import { ValidationError } from "../errors/app-errors";
 import type { AuthService } from "../services/auth.service";
 import { loginSchema, registerSchema } from "../validation/auth.schemas";
-
-/** Validates the body with a Zod schema, or throws a 400 ValidationError. */
-function parseBody<T>(schema: ZodType<T>, body: unknown): T {
-  const result = schema.safeParse(body);
-  if (!result.success) {
-    throw new ValidationError(result.error.issues[0]?.message ?? "Invalid request");
-  }
-  return result.data;
-}
+import { parseBody } from "../validation/parse-body";
 
 /** Handles HTTP for auth: reads the request, calls the service, sends the response. */
 export class AuthController {
