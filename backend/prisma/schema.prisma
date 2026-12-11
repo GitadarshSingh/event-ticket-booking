@@ -1,0 +1,9 @@
+// Prisma schema: models (tables) Prompt 3 mein add honge
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
