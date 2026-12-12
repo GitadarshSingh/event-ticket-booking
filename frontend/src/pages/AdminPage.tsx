@@ -1,8 +1,13 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+﻿import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../api/client'
 import { Toast, type ToastData } from '../components/Toast'
 import type { EventItem } from '../types/event'
-import { validateEvent, type EventFormErrors, type EventFormValues } from '../utils/validateEvent'
+import {
+  validateEvent,
+  validateSeats,
+  type EventFormErrors,
+  type EventFormValues,
+} from '../utils/validateEvent'
 
 const emptyForm: EventFormValues = {
   eventCode: '',
@@ -50,6 +55,12 @@ export function AdminPage() {
   const [deleting, setDeleting] = useState<EventItem | null>(null)
   const [deleteError, setDeleteError] = useState('')
   const [deleteBusy, setDeleteBusy] = useState(false)
+
+  const [seatsFor, setSeatsFor] = useState<EventItem | null>(null)
+  const [seatsValue, setSeatsValue] = useState('')
+  const [seatsFieldError, setSeatsFieldError] = useState('')
+  const [seatsError, setSeatsError] = useState('')
+  const [seatsBusy, setSeatsBusy] = useState(false)
 
   const [toast, setToast] = useState<ToastData | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
@@ -161,6 +172,44 @@ export function AdminPage() {
     }
   }
 
+  function openSeats(event: EventItem) {
+    setSeatsFor(event)
+    setSeatsValue('')
+    setSeatsFieldError('')
+    setSeatsError('')
+  }
+
+  function closeSeats() {
+    setSeatsFor(null)
+    setSeatsValue('')
+    setSeatsFieldError('')
+    setSeatsError('')
+  }
+
+  async function confirmSeats(e: FormEvent) {
+    e.preventDefault()
+    if (!seatsFor) return
+    setSeatsError('')
+    const problem = validateSeats(seatsValue)
+    setSeatsFieldError(problem ?? '')
+    if (problem) return
+
+    setSeatsBusy(true)
+    try {
+      await api(`/events/${seatsFor.id}/add-seats`, {
+        method: 'POST',
+        body: JSON.stringify({ seats: Number(seatsValue) }),
+      })
+      closeSeats()
+      setToast({ type: 'success', message: 'Seats added' })
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setSeatsError(err instanceof Error ? err.message : 'Could not add seats')
+    } finally {
+      setSeatsBusy(false)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-5xl p-4">
       <h1 className="mb-4 text-2xl font-semibold text-gray-900">Admin</h1>
@@ -241,6 +290,38 @@ export function AdminPage() {
         </div>
       )}
 
+      {seatsFor && (
+        <form onSubmit={confirmSeats} noValidate className="mb-4 rounded-md border border-indigo-200 bg-indigo-50 p-4">
+          <p className="mb-3 font-medium text-indigo-900">{`Add seats to ${seatsFor.name}`}</p>
+          {seatsError && <p role="alert" className="mb-3 text-red-700">{seatsError}</p>}
+          <label htmlFor="seatsToAdd" className={labelClass}>Seats to add</label>
+          <input
+            id="seatsToAdd"
+            type="number"
+            value={seatsValue}
+            onChange={(e) => setSeatsValue(e.target.value)}
+            className={boxClass}
+          />
+          {seatsFieldError && <p className={errorClass}>{seatsFieldError}</p>}
+          <div className="mt-3 flex gap-2">
+            <button
+              type="submit"
+              disabled={seatsBusy}
+              className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              Confirm add seats
+            </button>
+            <button
+              type="button"
+              onClick={closeSeats}
+              className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Cancel seats
+            </button>
+          </div>
+        </form>
+      )}
+
       {loading ? (
         <p className="text-gray-600">{'Loading events\u2026'}</p>
       ) : error ? (
@@ -253,9 +334,18 @@ export function AdminPage() {
             <li key={event.id} className="flex items-center justify-between gap-2 p-3">
               <div>
                 <span className="font-medium text-gray-900">{event.name}</span>{' '}
-                <span className="text-sm text-gray-600">({event.eventCode})</span>
+                <span className="text-sm text-gray-600">({event.eventCode})</span>{' '}
+                <span className="text-sm text-gray-500">{`${event.seatsAvailable} seats`}</span>
               </div>
               <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => openSeats(event)}
+                  aria-label={`Add seats to ${event.name}`}
+                  className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  Add seats
+                </button>
                 <button
                   type="button"
                   onClick={() => startEdit(event)}
