@@ -13,15 +13,22 @@ import { createEventRouter } from "./routes/event.routes";
 import { healthRouter } from "./routes/health.routes";
 import { AuthService } from "./services/auth.service";
 import { EventService } from "./services/event.service";
+import { SystemClock, type Clock } from "./utils/clock";
+
+export interface AppOptions {
+  /** Defaults to the real clock; tests pass a fixed one. */
+  clock?: Clock;
+}
 
 /**
  * Builds the Express app WITHOUT starting the server,
  * so tests can use it directly through Supertest.
  */
-export function createApp() {
+export function createApp(options: AppOptions = {}) {
   const app = express();
   app.use(express.json());
 
+  const clock = options.clock ?? new SystemClock();
   const jwtSecret = getJwtSecret();
   const auth = authenticate(jwtSecret);
 
@@ -30,7 +37,7 @@ export function createApp() {
     new AuthService(new PrismaUserRepository(prisma), jwtSecret),
   );
   const eventController = new EventController(
-    new EventService(new PrismaEventRepository(prisma)),
+    new EventService(new PrismaEventRepository(prisma), clock),
   );
 
   app.use("/api", healthRouter);

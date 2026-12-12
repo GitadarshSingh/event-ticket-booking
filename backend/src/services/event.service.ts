@@ -3,12 +3,17 @@ import { ConflictError, NotFoundError } from "../errors/app-errors";
 import type {
   CreateEventData,
   EventRepository,
+  EventSearchFilters,
   UpdateEventData,
 } from "../repositories/event.repository";
+import type { Clock } from "../utils/clock";
 
-/** Business rules for creating, updating and deleting events. */
+/** Business rules for managing and finding events. */
 export class EventService {
-  constructor(private readonly events: EventRepository) {}
+  constructor(
+    private readonly events: EventRepository,
+    private readonly clock: Clock,
+  ) {}
 
   async create(data: CreateEventData): Promise<Event> {
     await this.ensureCodeIsFree(data.eventCode);
@@ -28,6 +33,16 @@ export class EventService {
   async delete(id: string): Promise<void> {
     await this.getEventOrThrow(id);
     await this.events.delete(id);
+  }
+
+  /** Events that have not started yet, soonest first. */
+  listUpcoming(): Promise<Event[]> {
+    return this.events.findUpcoming(this.clock.now());
+  }
+
+  /** Events matching the filters (upcoming only, unless includePast), soonest first. */
+  search(filters: EventSearchFilters): Promise<Event[]> {
+    return this.events.search(filters, this.clock.now());
   }
 
   /** Finds an event or throws 404 (shared by update and delete). */

@@ -23,6 +23,8 @@ export interface EventSearchFilters {
   dateTo?: Date;
   minPrice?: number;
   maxPrice?: number;
+  /** When true, past events are included too. Default: upcoming only. */
+  includePast?: boolean;
 }
 
 /** Everything the app needs to read and write events. */
@@ -34,7 +36,7 @@ export interface EventRepository {
   delete(id: string): Promise<void>;
   /** Events whose dateTime is after `now`, earliest first. */
   findUpcoming(now: Date): Promise<Event[]>;
-  /** Upcoming events matching the filters, earliest first. */
+  /** Events matching the filters (upcoming only, unless includePast), earliest first. */
   search(filters: EventSearchFilters, now: Date): Promise<Event[]>;
   addSeats(id: string, seats: number): Promise<Event>;
 }

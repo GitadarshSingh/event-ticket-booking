@@ -1,5 +1,10 @@
-import type { Event, PrismaClient } from "@prisma/client";
-import type { CreateEventData, EventRepository, UpdateEventData } from "./event.repository";
+import type { Event, Prisma, PrismaClient } from "@prisma/client";
+import type {
+  CreateEventData,
+  EventRepository,
+  EventSearchFilters,
+  UpdateEventData,
+} from "./event.repository";
 
 /** EventRepository backed by Prisma (the real database). */
 export class PrismaEventRepository implements EventRepository {
@@ -25,15 +30,32 @@ export class PrismaEventRepository implements EventRepository {
     await this.prisma.event.delete({ where: { id } });
   }
 
-  // The next three are built with TDD in later prompts.
-  findUpcoming(): Promise<Event[]> {
-    throw new Error("Not implemented yet (Prompt 7)");
+  findUpcoming(now: Date): Promise<Event[]> {
+    return this.prisma.event.findMany({
+      where: { dateTime: { gt: now } },
+      orderBy: { dateTime: "asc" },
+    });
   }
 
-  search(): Promise<Event[]> {
-    throw new Error("Not implemented yet (Prompt 7)");
+  search(filters: EventSearchFilters, now: Date): Promise<Event[]> {
+    // Prisma ignores any filter whose value is undefined.
+    // SQLite's LIKE (used by "contains") is case-insensitive for English letters.
+    const where: Prisma.EventWhereInput = {
+      name: { contains: filters.name },
+      venue: { contains: filters.venue },
+      category: filters.category,
+      dateTime: {
+        gt: filters.includePast ? undefined : now,
+        gte: filters.dateFrom,
+        lte: filters.dateTo,
+      },
+      ticketPrice: { gte: filters.minPrice, lte: filters.maxPrice },
+    };
+
+    return this.prisma.event.findMany({ where, orderBy: { dateTime: "asc" } });
   }
 
+  // Built with TDD in Prompt 8.
   addSeats(): Promise<Event> {
     throw new Error("Not implemented yet (Prompt 8)");
   }
