@@ -42,10 +42,7 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   findUpcoming(now: Date): Promise<Event[]> {
-    return this.prisma.event.findMany({
-      where: { dateTime: { gt: now } },
-      orderBy: { dateTime: "asc" },
-    });
+    return this.search({}, now);
   }
 
   search(filters: EventSearchFilters, now: Date): Promise<Event[]> {
