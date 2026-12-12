@@ -1,0 +1,77 @@
+PASS src/tests/events.test.ts
+PASS src/tests/events-read.test.ts
+PASS src/tests/auth.test.ts
+PASS src/tests/booking.test.ts
+PASS src/tests/add-seats.test.ts
+PASS src/tests/bookings.test.ts
+PASS src/tests/error-handler.test.ts
+PASS src/app.test.ts
+PASS src/tests/auth-middleware.test.ts
+PASS src/tests/parse-body.test.ts
+PASS src/tests/prisma-user.repository.test.ts
+PASS src/tests/prisma-event.repository.test.ts
+PASS src/db/prisma.test.ts
+PASS src/tests/request-helpers.test.ts
+PASS src/tests/config-env.test.ts
+PASS src/tests/seed-data.test.ts
+PASS src/test-utils/db.test.ts
+PASS src/tests/require-admin.test.ts
+PASS src/utils/clock.test.ts
+PASS src/tests/booking-cancel.service.test.ts
+PASS src/tests/app-errors.test.ts
+PASS src/tests/booking.service.test.ts
+-------------------------------|---------|----------|---------|---------|-------------------
+File                           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------------------|---------|----------|---------|---------|-------------------
+All files                      |   99.74 |    99.02 |     100 |   99.74 |                   
+ src                           |     100 |      100 |     100 |     100 |                   
+  app.ts                       |     100 |      100 |     100 |     100 |                   
+ src/config                    |     100 |      100 |     100 |     100 |                   
+  env.ts                       |     100 |      100 |     100 |     100 |                   
+ src/controllers               |     100 |      100 |     100 |     100 |                   
+  auth.controller.ts           |     100 |      100 |     100 |     100 |                   
+  booking.controller.ts        |     100 |      100 |     100 |     100 |                   
+  event.controller.ts          |     100 |      100 |     100 |     100 |                   
+  request-helpers.ts           |     100 |      100 |     100 |     100 |                   
+ src/db                        |     100 |      100 |     100 |     100 |                   
+  prisma.ts                    |     100 |      100 |     100 |     100 |                   
+ src/errors                    |     100 |      100 |     100 |     100 |                   
+  app-errors.ts                |     100 |      100 |     100 |     100 |                   
+  messages.ts                  |     100 |      100 |     100 |     100 |                   
+ src/middleware                |     100 |      100 |     100 |     100 |                   
+  authenticate.ts              |     100 |      100 |     100 |     100 |                   
+  error-handler.ts             |     100 |      100 |     100 |     100 |                   
+  not-found.ts                 |     100 |      100 |     100 |     100 |                   
+  require-admin.ts             |     100 |      100 |     100 |     100 |                   
+ src/repositories              |   98.24 |    92.85 |     100 |   98.24 |                   
+  prisma-booking.repository.ts |     100 |      100 |     100 |     100 |                   
+  prisma-errors.ts             |     100 |      100 |     100 |     100 |                   
+  prisma-event.repository.ts   |     100 |      100 |     100 |     100 |                   
+  prisma-user.repository.ts    |   91.66 |       50 |     100 |   91.66 | 28                
+ src/routes                    |     100 |      100 |     100 |     100 |                   
+  auth.routes.ts               |     100 |      100 |     100 |     100 |                   
+  booking.routes.ts            |     100 |      100 |     100 |     100 |                   
+  event.routes.ts              |     100 |      100 |     100 |     100 |                   
+  health.routes.ts             |     100 |      100 |     100 |     100 |                   
+ src/seed                      |     100 |      100 |     100 |     100 |                   
+  seed-data.ts                 |     100 |      100 |     100 |     100 |                   
+ src/services                  |     100 |      100 |     100 |     100 |                   
+  auth.service.ts              |     100 |      100 |     100 |     100 |                   
+  booking.service.ts           |     100 |      100 |     100 |     100 |                   
+  event-rules.ts               |     100 |      100 |     100 |     100 |                   
+  event.service.ts             |     100 |      100 |     100 |     100 |                   
+ src/utils                     |     100 |      100 |     100 |     100 |                   
+  clock.ts                     |     100 |      100 |     100 |     100 |                   
+ src/validation                |     100 |      100 |     100 |     100 |                   
+  auth.schemas.ts              |     100 |      100 |     100 |     100 |                   
+  booking.schemas.ts           |     100 |      100 |     100 |     100 |                   
+  event-search.schemas.ts      |     100 |      100 |     100 |     100 |                   
+  event.schemas.ts             |     100 |      100 |     100 |     100 |                   
+  parse-body.ts                |     100 |      100 |     100 |     100 |                   
+-------------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 22 passed, 22 total
+Tests:       188 passed, 188 total
+Snapshots:   0 total
+Time:        26.528 s, estimated 27 s
+Ran all test suites.

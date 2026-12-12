@@ -12,7 +12,8 @@
     "test:db:reset": "dotenv -e .env.test -- prisma db push --force-reset --skip-generate",
     "pretest": "npm run db:generate && npm run test:db:reset",
     "test": "dotenv -e .env.test -- jest --runInBand",
-    "test:coverage": "npm run pretest && dotenv -e .env.test -- jest --runInBand --coverage"
+    "test:coverage": "npm run pretest && dotenv -e .env.test -- jest --runInBand --coverage",
+    "test:report": "npm run pretest && dotenv -e .env.test -- jest --runInBand --coverage --coverageReporters=text > test-report.txt 2>&1"
   },
   "keywords": [],
   "author": "",
