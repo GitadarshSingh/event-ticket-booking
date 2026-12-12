@@ -16,10 +16,7 @@ export class EventService {
   }
 
   async update(id: string, data: UpdateEventData): Promise<Event> {
-    const existing = await this.events.findById(id);
-    if (!existing) {
-      throw new NotFoundError("Event not found");
-    }
+    await this.getEventOrThrow(id);
 
     if (data.eventCode !== undefined) {
       // The event may keep its own code; it just can't take someone else's
@@ -29,11 +26,17 @@ export class EventService {
   }
 
   async delete(id: string): Promise<void> {
-    const existing = await this.events.findById(id);
-    if (!existing) {
+    await this.getEventOrThrow(id);
+    await this.events.delete(id);
+  }
+
+  /** Finds an event or throws 404 (shared by update and delete). */
+  private async getEventOrThrow(id: string): Promise<Event> {
+    const event = await this.events.findById(id);
+    if (!event) {
       throw new NotFoundError("Event not found");
     }
-    await this.events.delete(id);
+    return event;
   }
 
   /** Business rule 1: event codes are unique. */
