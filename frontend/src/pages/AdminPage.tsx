@@ -47,6 +47,10 @@ export function AdminPage() {
   const [saving, setSaving] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
 
+  const [deleting, setDeleting] = useState<EventItem | null>(null)
+  const [deleteError, setDeleteError] = useState('')
+  const [deleteBusy, setDeleteBusy] = useState(false)
+
   const [toast, setToast] = useState<ToastData | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
 
@@ -130,6 +134,33 @@ export function AdminPage() {
     }
   }
 
+  function askDelete(event: EventItem) {
+    setDeleting(event)
+    setDeleteError('')
+  }
+
+  function keepEvent() {
+    setDeleting(null)
+    setDeleteError('')
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return
+    setDeleteBusy(true)
+    setDeleteError('')
+    try {
+      await api(`/events/${deleting.id}`, { method: 'DELETE' })
+      if (editingId === deleting.id) cancelEdit()
+      setDeleting(null)
+      setToast({ type: 'success', message: 'Event deleted' })
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Could not delete event')
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-5xl p-4">
       <h1 className="mb-4 text-2xl font-semibold text-gray-900">Admin</h1>
@@ -186,6 +217,30 @@ export function AdminPage() {
         </div>
       </form>
 
+      {deleting && (
+        <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-4">
+          <p className="mb-3 font-medium text-red-800">{`Delete ${deleting.name}?`}</p>
+          {deleteError && <p role="alert" className="mb-3 text-red-700">{deleteError}</p>}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={confirmDelete}
+              disabled={deleteBusy}
+              className="rounded-md bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              Yes, delete
+            </button>
+            <button
+              type="button"
+              onClick={keepEvent}
+              className="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
+            >
+              No, keep it
+            </button>
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <p className="text-gray-600">{'Loading events\u2026'}</p>
       ) : error ? (
@@ -200,14 +255,24 @@ export function AdminPage() {
                 <span className="font-medium text-gray-900">{event.name}</span>{' '}
                 <span className="text-sm text-gray-600">({event.eventCode})</span>
               </div>
-              <button
-                type="button"
-                onClick={() => startEdit(event)}
-                aria-label={`Edit ${event.name}`}
-                className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50"
-              >
-                Edit
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => startEdit(event)}
+                  aria-label={`Edit ${event.name}`}
+                  className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => askDelete(event)}
+                  aria-label={`Delete ${event.name}`}
+                  className="rounded-md border border-red-300 px-3 py-1 text-sm text-red-700 hover:bg-red-50"
+                >
+                  Delete
+                </button>
+              </div>
             </li>
           ))}
         </ul>
