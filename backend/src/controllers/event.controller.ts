@@ -7,11 +7,7 @@ import {
   updateEventSchema,
 } from "../validation/event.schemas";
 import { parseBody, withoutBlankValues } from "../validation/parse-body";
-
-/** Reads the ":id" part of the URL (these routes always have it). */
-function getEventId(req: Request): string {
-  return (req.params as { id: string }).id;
-}
+import { getIdParam } from "./request-helpers";
 
 /** HTTP layer for events. */
 export class EventController {
@@ -36,18 +32,18 @@ export class EventController {
 
   update = async (req: Request, res: Response): Promise<void> => {
     const input = parseBody(updateEventSchema, req.body);
-    const event = await this.eventService.update(getEventId(req), input);
+    const event = await this.eventService.update(getIdParam(req), input);
     res.status(200).json({ event });
   };
 
   delete = async (req: Request, res: Response): Promise<void> => {
-    await this.eventService.delete(getEventId(req));
+    await this.eventService.delete(getIdParam(req));
     res.status(204).send();
   };
 
   addSeats = async (req: Request, res: Response): Promise<void> => {
     const { seats } = parseBody(addSeatsSchema, req.body);
-    const event = await this.eventService.addSeats(getEventId(req), seats);
+    const event = await this.eventService.addSeats(getIdParam(req), seats);
     res.status(200).json({ event });
   };
 }

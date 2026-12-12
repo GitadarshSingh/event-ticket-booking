@@ -1,4 +1,4 @@
-import type { Booking } from "@prisma/client";
+import type { Booking, Event } from "@prisma/client";
 import { NotFoundError, ValidationError } from "../errors/app-errors";
 import type { BookingRepository } from "../repositories/booking.repository";
 import type { EventRepository } from "../repositories/event.repository";
@@ -17,12 +17,7 @@ export class BookingService {
     if (!event) {
       throw new NotFoundError("Event not found");
     }
-    if (event.dateTime <= this.clock.now()) {
-      throw new ValidationError("Event has already started");
-    }
-    if (tickets > event.seatsAvailable) {
-      throw new ValidationError(notEnoughSeatsMessage(event.seatsAvailable, tickets));
-    }
+    this.ensureBookable(event, tickets);
 
     const booking = await this.bookings.createWithSeatDecrement({
       userId,
@@ -40,6 +35,16 @@ export class BookingService {
       throw new NotFoundError("Event not found");
     }
     throw new ValidationError(notEnoughSeatsMessage(latest.seatsAvailable, tickets));
+  }
+
+  /** Rules 2 and 3: the event must not have started, and enough seats must be left. */
+  private ensureBookable(event: Event, tickets: number): void {
+    if (event.dateTime <= this.clock.now()) {
+      throw new ValidationError("Event has already started");
+    }
+    if (tickets > event.seatsAvailable) {
+      throw new ValidationError(notEnoughSeatsMessage(event.seatsAvailable, tickets));
+    }
   }
 }
 
