@@ -8,6 +8,8 @@ export interface CreateBookingData {
   userId: string;
   eventId: string;
   tickets: number;
+  /** When the booking is made (comes from the injected Clock). */
+  bookedAt: Date;
 }
 
 /** Everything the app needs to read and write bookings. */
@@ -16,10 +18,11 @@ export interface BookingRepository {
   /** A user's bookings, newest first. */
   findByUser(userId: string): Promise<BookingWithEvent[]>;
   /**
-   * Atomically reduces the event's seats and creates the booking
-   * (one transaction, so seats can never go below zero).
+   * In ONE transaction: take the seats only if enough are left, then save the
+   * booking with the price read at that moment.
+   * Returns null (and changes nothing) when there are not enough seats.
    */
-  createWithSeatDecrement(data: CreateBookingData): Promise<Booking>;
+  createWithSeatDecrement(data: CreateBookingData): Promise<Booking | null>;
   /**
    * Atomically marks the booking CANCELLED and returns its tickets
    * to the event's available seats.
