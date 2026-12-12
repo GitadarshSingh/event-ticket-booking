@@ -35,6 +35,12 @@ export class EventService {
     await this.events.delete(id);
   }
 
+  /** Adds extra seats to an event (the amount is already validated as a whole number >= 1). */
+  async addSeats(id: string, seats: number): Promise<Event> {
+    await this.getEventOrThrow(id);
+    return this.events.addSeats(id, seats);
+  }
+
   /** Events that have not started yet, soonest first. */
   listUpcoming(): Promise<Event[]> {
     return this.events.findUpcoming(this.clock.now());
@@ -45,7 +51,7 @@ export class EventService {
     return this.events.search(filters, this.clock.now());
   }
 
-  /** Finds an event or throws 404 (shared by update and delete). */
+  /** Finds an event or throws 404 (shared by update, delete and addSeats). */
   private async getEventOrThrow(id: string): Promise<Event> {
     const event = await this.events.findById(id);
     if (!event) {

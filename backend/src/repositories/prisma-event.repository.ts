@@ -44,9 +44,12 @@ export class PrismaEventRepository implements EventRepository {
     });
   }
 
-  // Built with TDD in Prompt 8.
-  addSeats(): Promise<Event> {
-    throw new Error("Not implemented yet (Prompt 8)");
+  /** Adds seats inside the database in one step, so simultaneous calls never lose an update. */
+  addSeats(id: string, seats: number): Promise<Event> {
+    return this.prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
   }
 }
 

@@ -1,7 +1,11 @@
 import type { Request, Response } from "express";
 import type { EventService } from "../services/event.service";
 import { eventSearchSchema } from "../validation/event-search.schemas";
-import { createEventSchema, updateEventSchema } from "../validation/event.schemas";
+import {
+  addSeatsSchema,
+  createEventSchema,
+  updateEventSchema,
+} from "../validation/event.schemas";
 import { parseBody, withoutBlankValues } from "../validation/parse-body";
 
 /** HTTP layer for events. */
@@ -36,5 +40,12 @@ export class EventController {
     const { id } = req.params as { id: string };
     await this.eventService.delete(id);
     res.status(204).send();
+  };
+
+  addSeats = async (req: Request, res: Response): Promise<void> => {
+    const { id } = req.params as { id: string };
+    const { seats } = parseBody(addSeatsSchema, req.body);
+    const event = await this.eventService.addSeats(id, seats);
+    res.status(200).json({ event });
   };
 }

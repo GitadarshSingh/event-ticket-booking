@@ -28,3 +28,11 @@ export const updateEventSchema = createEventSchema
   .refine((data) => Object.keys(data).length > 0, {
     message: "Provide at least one field to update",
   });
+
+  /** Rules for POST /api/events/:id/add-seats */
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({ error: "seats must be a number" })
+    .int("seats must be a whole number")
+    .min(1, "seats must be at least 1"),
+});
