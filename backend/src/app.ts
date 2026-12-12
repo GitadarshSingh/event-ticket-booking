@@ -1,3 +1,4 @@
+import cors from "cors";
 import express from "express";
 import { getJwtSecret } from "./config/env";
 import { prisma } from "./db/prisma";
@@ -30,6 +31,8 @@ export interface AppOptions {
  */
 export function createApp(options: AppOptions = {}) {
   const app = express();
+  // Allow the frontend (a different port) to call this API
+  app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:5173" }));
   app.use(express.json());
 
   const clock = options.clock ?? new SystemClock();
