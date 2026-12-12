@@ -1,8 +1,11 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AdminRoute } from './components/AdminRoute'
 import { Navbar } from './components/Navbar'
+import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthProvider'
+import { Login } from './pages/Login'
 import { Placeholder } from './pages/Placeholder'
+import { Register } from './pages/Register'
 
 export default function App() {
   return (
@@ -11,7 +14,11 @@ export default function App() {
         <Navbar />
         <Routes>
           <Route path="/" element={<Placeholder title="Home" />} />
-          <Route path="/login" element={<Placeholder title="Login" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Placeholder title="Dashboard" />} />
+          </Route>
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<Placeholder title="Admin" />} />
           </Route>
