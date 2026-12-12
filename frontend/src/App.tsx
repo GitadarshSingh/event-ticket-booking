@@ -1,12 +1,12 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+﻿import { BrowserRouter, Route, Routes } from 'react-router'
 import { AdminRoute } from './components/AdminRoute'
 import { Navbar } from './components/Navbar'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthProvider'
+import { AdminPage } from './pages/AdminPage'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { MyBookings } from './pages/MyBookings'
-import { Placeholder } from './pages/Placeholder'
 import { Register } from './pages/Register'
 
 export default function App() {
@@ -23,7 +23,7 @@ export default function App() {
             <Route path="/bookings" element={<MyBookings />} />
           </Route>
           <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<Placeholder title="Admin" />} />
+            <Route path="/admin" element={<AdminPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
