@@ -27,6 +27,14 @@ const boxClass = 'w-full rounded-md border border-gray-300 px-3 py-2'
 const labelClass = 'mb-1 block text-sm font-medium text-gray-700'
 const errorClass = 'mt-1 text-sm text-red-600'
 
+// ISO date ko datetime-local input ke format (YYYY-MM-DDTHH:mm, local time) mein badlo
+function toLocalInput(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 export function AdminPage() {
   const [events, setEvents] = useState<EventItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -37,6 +45,7 @@ export function AdminPage() {
   const [errors, setErrors] = useState<EventFormErrors>({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const [toast, setToast] = useState<ToastData | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
@@ -62,32 +71,60 @@ export function AdminPage() {
 
   const change = (name: string, value: string) => setForm({ ...form, [name]: value })
 
-  async function handleAdd(e: FormEvent) {
+  function startEdit(event: EventItem) {
+    setEditingId(event.id)
+    setErrors({})
+    setFormError('')
+    setForm({
+      eventCode: event.eventCode,
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      dateTime: toLocalInput(event.dateTime),
+      ticketPrice: String(event.ticketPrice),
+      seatsAvailable: String(event.seatsAvailable),
+    })
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setErrors({})
+    setFormError('')
+    setForm(emptyForm)
+  }
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setFormError('')
     const found = validateEvent(form)
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
+    const body = JSON.stringify({
+      eventCode: form.eventCode.trim(),
+      name: form.name.trim(),
+      venue: form.venue.trim(),
+      category: form.category,
+      dateTime: new Date(form.dateTime).toISOString(),
+      ticketPrice: Number(form.ticketPrice),
+      seatsAvailable: Number(form.seatsAvailable),
+    })
+
     setSaving(true)
     try {
-      await api('/events', {
-        method: 'POST',
-        body: JSON.stringify({
-          eventCode: form.eventCode.trim(),
-          name: form.name.trim(),
-          venue: form.venue.trim(),
-          category: form.category,
-          dateTime: new Date(form.dateTime).toISOString(),
-          ticketPrice: Number(form.ticketPrice),
-          seatsAvailable: Number(form.seatsAvailable),
-        }),
-      })
-      setToast({ type: 'success', message: 'Event added' })
+      if (editingId) {
+        await api(`/events/${editingId}`, { method: 'PUT', body })
+        setToast({ type: 'success', message: 'Event updated' })
+      } else {
+        await api('/events', { method: 'POST', body })
+        setToast({ type: 'success', message: 'Event added' })
+      }
+      setEditingId(null)
       setForm(emptyForm)
       setReloadKey((k) => k + 1)
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not add event')
+      const fallback = editingId ? 'Could not update event' : 'Could not add event'
+      setFormError(err instanceof Error ? err.message : fallback)
     } finally {
       setSaving(false)
     }
@@ -97,7 +134,7 @@ export function AdminPage() {
     <main className="mx-auto max-w-5xl p-4">
       <h1 className="mb-4 text-2xl font-semibold text-gray-900">Admin</h1>
 
-      <form onSubmit={handleAdd} noValidate className="mb-6 grid gap-3 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} noValidate className="mb-6 grid gap-3 sm:grid-cols-2">
         {textFields.slice(0, 3).map((f) => (
           <div key={f.name}>
             <label htmlFor={f.name} className={labelClass}>{f.label}</label>
@@ -128,13 +165,24 @@ export function AdminPage() {
 
         <div className="sm:col-span-2">
           {formError && <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-red-700">{formError}</p>}
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-          >
-            Add event
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {editingId ? 'Save changes' : 'Add event'}
+            </button>
+            {editingId && (
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="rounded-md border border-gray-300 px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Cancel edit
+              </button>
+            )}
+          </div>
         </div>
       </form>
 
@@ -147,9 +195,19 @@ export function AdminPage() {
       ) : (
         <ul className="divide-y divide-gray-200 rounded-md border border-gray-200">
           {events.map((event) => (
-            <li key={event.id} className="p-3">
-              <span className="font-medium text-gray-900">{event.name}</span>{' '}
-              <span className="text-sm text-gray-600">({event.eventCode})</span>
+            <li key={event.id} className="flex items-center justify-between gap-2 p-3">
+              <div>
+                <span className="font-medium text-gray-900">{event.name}</span>{' '}
+                <span className="text-sm text-gray-600">({event.eventCode})</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => startEdit(event)}
+                aria-label={`Edit ${event.name}`}
+                className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50"
+              >
+                Edit
+              </button>
             </li>
           ))}
         </ul>
