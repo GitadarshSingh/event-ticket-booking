@@ -1,6 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../api/client'
+import { BookingModal } from '../components/BookingModal'
 import { EventCard } from '../components/EventCard'
+import { Toast, type ToastData } from '../components/Toast'
 import type { EventItem } from '../types/event'
 
 const emptyFilters = { name: '', venue: '', category: '', dateFrom: '', dateTo: '', minPrice: '', maxPrice: '' }
@@ -23,6 +25,9 @@ export function Home() {
   const [events, setEvents] = useState<EventItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [selected, setSelected] = useState<EventItem | null>(null)
+  const [toast, setToast] = useState<ToastData | null>(null)
+  const closeToast = useCallback(() => setToast(null), [])
 
   useEffect(() => {
     let ignore = false // purane search ka late jawab ignore karo
@@ -49,6 +54,18 @@ export function Home() {
     setLoading(true)
     setError('')
     setQuery({ ...filters })
+  }
+
+  async function book(event: EventItem, tickets: number) {
+    try {
+      await api(`/events/${event.id}/book`, { method: 'POST', body: JSON.stringify({ tickets }) })
+      const word = tickets === 1 ? 'ticket' : 'tickets'
+      setToast({ type: 'success', message: `Booked ${tickets} ${word} for ${event.name}` })
+    } catch (err) {
+      setToast({ type: 'error', message: err instanceof Error ? err.message : 'Booking failed' })
+    }
+    setSelected(null)
+    setQuery((q) => ({ ...q })) // seats left dobara server se lao
   }
 
   const change = (name: string, value: string) => setFilters({ ...filters, [name]: value })
@@ -88,10 +105,15 @@ export function Home() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={() => {}} />
+            <EventCard key={event.id} event={event} onBook={setSelected} />
           ))}
         </div>
       )}
+
+      {selected && (
+        <BookingModal event={selected} onConfirm={(tickets) => book(selected, tickets)} onClose={() => setSelected(null)} />
+      )}
+      {toast && <Toast toast={toast} onClose={closeToast} />}
     </main>
   )
 }
