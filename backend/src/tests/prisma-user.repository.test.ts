@@ -1,3 +1,4 @@
+import type { PrismaClient } from "@prisma/client";
 import { prisma } from "../db/prisma";
 import { PrismaUserRepository } from "../repositories/prisma-user.repository";
 
@@ -25,5 +26,16 @@ describe("PrismaUserRepository", () => {
       message: "Email is already registered",
     });
     expect(await prisma.user.count()).toBe(1);
+  });
+
+  it("lets other database errors through unchanged", async () => {
+    // A fake Prisma client whose create() fails with a plain error (not a duplicate)
+    const brokenPrisma = {
+      user: { create: jest.fn().mockRejectedValue(new Error("db is down")) },
+    } as unknown as PrismaClient;
+
+    await expect(new PrismaUserRepository(brokenPrisma).create(newUser)).rejects.toThrow(
+      "db is down",
+    );
   });
 });
