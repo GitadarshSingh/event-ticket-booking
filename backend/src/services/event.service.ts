@@ -1,5 +1,6 @@
 import type { Event } from "@prisma/client";
 import { ConflictError, NotFoundError } from "../errors/app-errors";
+import { EVENT_NOT_FOUND_MESSAGE, eventCodeTakenMessage } from "../errors/messages";
 import type {
   CreateEventData,
   EventRepository,
@@ -55,7 +56,7 @@ export class EventService {
   private async getEventOrThrow(id: string): Promise<Event> {
     const event = await this.events.findById(id);
     if (!event) {
-      throw new NotFoundError("Event not found");
+      throw new NotFoundError(EVENT_NOT_FOUND_MESSAGE);
     }
     return event;
   }
@@ -64,7 +65,7 @@ export class EventService {
   private async ensureCodeIsFree(eventCode: string, ignoreEventId?: string): Promise<void> {
     const clash = await this.events.findByCode(eventCode);
     if (clash && clash.id !== ignoreEventId) {
-      throw new ConflictError(`Event code "${eventCode}" already exists`);
+      throw new ConflictError(eventCodeTakenMessage(eventCode));
     }
   }
 }

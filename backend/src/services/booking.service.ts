@@ -5,9 +5,11 @@ import {
   NotFoundError,
   ValidationError,
 } from "../errors/app-errors";
+import { EVENT_NOT_FOUND_MESSAGE, EVENT_STARTED_MESSAGE } from "../errors/messages";
 import type { BookingRepository, BookingWithEvent } from "../repositories/booking.repository";
 import type { EventRepository } from "../repositories/event.repository";
 import type { Clock } from "../utils/clock";
+import { hasStarted } from "./event-rules";
 
 const ALREADY_CANCELLED_MESSAGE = "Booking is already cancelled";
 
@@ -22,7 +24,7 @@ export class BookingService {
   async bookTickets(userId: string, eventId: string, tickets: number): Promise<Booking> {
     const event = await this.events.findById(eventId);
     if (!event) {
-      throw new NotFoundError("Event not found");
+      throw new NotFoundError(EVENT_NOT_FOUND_MESSAGE);
     }
     this.ensureBookable(event, tickets);
 
@@ -39,7 +41,7 @@ export class BookingService {
     // Someone else took the seats between our check above and the atomic update.
     const latest = await this.events.findById(eventId);
     if (!latest) {
-      throw new NotFoundError("Event not found");
+      throw new NotFoundError(EVENT_NOT_FOUND_MESSAGE);
     }
     throw new ValidationError(notEnoughSeatsMessage(latest.seatsAvailable, tickets));
   }
@@ -66,8 +68,8 @@ export class BookingService {
 
   /** Rules 2 and 3: the event must not have started, and enough seats must be left. */
   private ensureBookable(event: Event, tickets: number): void {
-    if (event.dateTime <= this.clock.now()) {
-      throw new ValidationError("Event has already started");
+    if (hasStarted(event, this.clock.now())) {
+      throw new ValidationError(EVENT_STARTED_MESSAGE);
     }
     if (tickets > event.seatsAvailable) {
       throw new ValidationError(notEnoughSeatsMessage(event.seatsAvailable, tickets));
@@ -82,8 +84,8 @@ export class BookingService {
     if (booking.status === "CANCELLED") {
       throw new ConflictError(ALREADY_CANCELLED_MESSAGE);
     }
-    if (booking.event.dateTime <= this.clock.now()) {
-      throw new ValidationError("Event has already started");
+    if (hasStarted(booking.event, this.clock.now())) {
+      throw new ValidationError(EVENT_STARTED_MESSAGE);
     }
   }
 }

@@ -1,16 +1,23 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import type { User } from "@prisma/client";
+import jwt, { type SignOptions } from "jsonwebtoken";
+import { Prisma, type User } from "@prisma/client";
 import type { UserRepository } from "../repositories/user.repository";
 import { ConflictError, UnauthorizedError } from "../errors/app-errors";
 import type { LoginInput, RegisterInput } from "../validation/auth.schemas";
+import { EMAIL_TAKEN_MESSAGE } from "../errors/messages";
 
 /** A user as the API shows it: never includes the password hash. */
 export type PublicUser = Omit<User, "passwordHash">;
 
 const SALT_ROUNDS = 10;
-const TOKEN_EXPIRES_IN = "1h";
+const TOKEN_EXPIRES_IN: SignOptions["expiresIn"] = "1h";
 const GENERIC_LOGIN_ERROR = "Invalid email or password";
+
+/**
+ * Compared against when the email doesn't exist, so login takes roughly the
+ * same time whether or not the account is real.
+ */
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", SALT_ROUNDS);
 
 export class AuthService {
   constructor(
@@ -22,24 +29,40 @@ export class AuthService {
   async register(input: RegisterInput): Promise<PublicUser> {
     const existing = await this.users.findByEmail(input.email);
     if (existing) {
-      throw new ConflictError("Email is already registered");
+      throw new ConflictError(EMAIL_TAKEN_MESSAGE);
     }
 
     const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
-    const user = await this.users.create({
-      name: input.name,
-      email: input.email,
-      passwordHash,
-    });
-    return toPublicUser(user);
+
+    try {
+      const user = await this.users.create({
+        name: input.name,
+        email: input.email,
+        passwordHash,
+      });
+      return toPublicUser(user);
+    } catch (error) {
+      // Two simultaneous sign-ups can both pass the check above;
+      // the database unique constraint is the real guard.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictError(EMAIL_TAKEN_MESSAGE);
+      }
+      throw error;
+    }
   }
 
   /** Checks credentials and returns a signed JWT with the user's id and role. */
   async login(input: LoginInput): Promise<{ token: string; user: PublicUser }> {
     const user = await this.users.findByEmail(input.email);
-    const passwordMatches = user
-      ? await bcrypt.compare(input.password, user.passwordHash)
-      : false;
+
+    // Always run bcrypt, even for unknown emails, to avoid a timing leak.
+    const passwordMatches = await bcrypt.compare(
+      input.password,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
 
     // Same message for "no such email" and "wrong password", so attackers
     // cannot find out which emails are registered.
