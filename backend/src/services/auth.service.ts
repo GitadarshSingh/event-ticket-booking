@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt, { type SignOptions } from "jsonwebtoken";
-import { Prisma, type User } from "@prisma/client";
+import type { User } from "@prisma/client";
 import type { UserRepository } from "../repositories/user.repository";
 import { ConflictError, UnauthorizedError } from "../errors/app-errors";
 import type { LoginInput, RegisterInput } from "../validation/auth.schemas";
@@ -34,24 +34,14 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
 
-    try {
-      const user = await this.users.create({
-        name: input.name,
-        email: input.email,
-        passwordHash,
-      });
-      return toPublicUser(user);
-    } catch (error) {
-      // Two simultaneous sign-ups can both pass the check above;
-      // the database unique constraint is the real guard.
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
-        throw new ConflictError(EMAIL_TAKEN_MESSAGE);
-      }
-      throw error;
-    }
+    // If two sign-ups race past the check above, the repository turns the
+    // database's duplicate-email error into the same 409.
+    const user = await this.users.create({
+      name: input.name,
+      email: input.email,
+      passwordHash,
+    });
+    return toPublicUser(user);
   }
 
   /** Checks credentials and returns a signed JWT with the user's id and role. */
