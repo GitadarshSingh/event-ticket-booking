@@ -1,9 +1,92 @@
 # Event Ticket Booking System
 
-A full-stack TDD kata: Node.js + TypeScript + Express + Prisma backend, React + Tailwind frontend.
+A full-stack TDD kata: users browse events and book tickets, admins manage events.
 
-More details coming soon.
+- **Backend:** Node.js, TypeScript, Express, Prisma (SQLite), JWT, Zod
+- **Frontend:** React + Tailwind (coming soon)
+- **Tests:** Jest + Supertest, built test-first (RED, GREEN, REFACTOR)
 
+## Features
+
+- Register and log in with JWT authentication (token valid for 1 hour)
+- Two roles: **USER** and **ADMIN**
+- Admins create, update and delete events and add extra seats
+- Users list upcoming events, search with filters, book tickets and cancel their own bookings
+- Seats are updated inside one database transaction, so two people can never book the same last seat
+
+## Business rules
+
+- Event codes are unique.
+- An event that has already started cannot be booked or cancelled.
+- A booking needs enough seats left.
+- Only the owner can cancel a booking, and only once.
+- Cancelling a booking returns the seats to the event.
+
+## Project structure
+
+```text
+event-ticket-booking/
+├── backend/     Express API, Prisma schema, tests, seed script
+├── frontend/    React + Tailwind app (coming soon)
+├── prompts/     Exported AI chat conversations used while building
+└── README.md
+```
+
+The backend is layered: **routes → controllers → services → repositories**.
+
+- Routes map URLs to controllers.
+- Controllers read the request and send the response.
+- Services hold the business rules.
+- Repositories talk to the database (Prisma).
+- Custom error classes are turned into JSON responses by one error middleware.
+
+## Getting started
+
+Requirements: Node.js and npm.
+
+```bash
+cd backend
+npm install
+```
+
+Create your environment files from the example (`backend/.env.example`):
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell use `Copy-Item .env.example .env`. Then set `JWT_SECRET` in `.env` to any long random string. Never commit `.env`.
+
+Create the database tables, load the demo data and start the server:
+
+```bash
+npx prisma db push
+npm run seed
+npm run dev
+```
+
+The API runs on `http://localhost:3000`.
+
+## Scripts (run inside `/backend`)
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the API with auto-reload |
+| `npm run build` | Compile TypeScript to `dist/` |
+| `npm start` | Run the compiled server |
+| `npm run seed` | Create demo users and 12 demo events |
+| `npm test` | Reset the test database and run all tests |
+| `npm run test:coverage` | Run tests and print the coverage table |
+| `npm run test:report` | Save the full test and coverage output to `test-report.txt` |
+
+## Demo data
+
+`npm run seed` creates two users and 12 events (all four categories, one sold out, one already in the past). Running it again resets them.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `Admin@1234` |
+| User | `user@example.com` | `User@1234` |
 
 ## API Endpoints
 
@@ -28,18 +111,22 @@ Base URL: `http://localhost:3000`. Every endpoint except health, register and lo
 
 **Categories:** `concert`, `conference`, `sports`, `theatre`. **Booking status:** `CONFIRMED`, `CANCELLED`.
 
-**Demo data:** `npm run seed` (in `/backend`) creates `admin@example.com / Admin@1234`, `user@example.com / User@1234` and 12 events.
+## Tests
 
+The project was built with strict TDD: every feature starts with a failing test (RED), then the smallest code to pass it (GREEN), then a cleanup (REFACTOR), with one commit per step.
 
-  auth.schemas.ts              |     100 |      100 |     100 |     100 |   
-  booking.schemas.ts           |     100 |      100 |     100 |     100 |   
-  event-search.schemas.ts      |     100 |      100 |     100 |     100 |   
-  event.schemas.ts             |     100 |      100 |     100 |     100 |   
-  parse-body.ts                |     100 |      100 |     100 |     100 |   
--------------------------------|---------|----------|---------|---------|-------------------
-
+```text
 Test Suites: 22 passed, 22 total
-Tests:       188 passed, 188 total
-Snapshots:   0 total
-Time:        26.528 s, estimated 27 s
-Ran all test suites.
+Tests:       189 passed, 189 total
+Coverage:    100% statements, branches, functions and lines
+```
+
+The full coverage table is in [`backend/test-report.txt`](backend/test-report.txt). Regenerate it with `npm run test:report`. Tests use a separate SQLite file (`test.db`), which is reset before every run, so your development data is never touched.
+
+## How AI was used
+
+AI (Claude) acted as a pair-programming mentor: it suggested tests, implementations and refactors. I created the files, ran every command, confirmed the RED and GREEN results myself and committed each step. Commits written with AI help carry a `Co-authored-by: Claude <noreply@anthropic.com>` trailer. The exported chat conversations are in the [`prompts/`](prompts/) folder.
+
+## Frontend
+
+The React + Tailwind frontend is coming soon.
