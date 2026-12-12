@@ -15,6 +15,7 @@ export function Navbar() {
       </div>
       <div className={`${open ? 'flex' : 'hidden'} flex-col gap-3 mt-3 md:flex md:flex-row md:mt-0`}>
         <Link to="/" onClick={close}>Home</Link>
+        {user && <Link to="/bookings" onClick={close}>My Bookings</Link>}
         {user?.role === 'ADMIN' && <Link to="/admin" onClick={close}>Admin</Link>}
         {user ? (
           <button className="text-left" onClick={() => { logout(); close() }}>Logout</button>
