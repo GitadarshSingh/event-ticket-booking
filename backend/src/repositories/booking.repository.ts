@@ -24,8 +24,9 @@ export interface BookingRepository {
    */
   createWithSeatDecrement(data: CreateBookingData): Promise<Booking | null>;
   /**
-   * Atomically marks the booking CANCELLED and returns its tickets
-   * to the event's available seats.
+   * In ONE transaction: mark a CONFIRMED booking as CANCELLED and give its
+   * tickets back to the event.
+   * Returns null (and changes nothing) if the booking was not CONFIRMED any more.
    */
-  cancelAndReturnSeats(bookingId: string): Promise<Booking>;
+  cancelAndReturnSeats(bookingId: string): Promise<Booking | null>;
 }

@@ -1,10 +1,15 @@
 import type { Booking, Event } from "@prisma/client";
-import { NotFoundError, ValidationError } from "../errors/app-errors";
-import type { BookingRepository } from "../repositories/booking.repository";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "../errors/app-errors";
+import type { BookingRepository, BookingWithEvent } from "../repositories/booking.repository";
 import type { EventRepository } from "../repositories/event.repository";
 import type { Clock } from "../utils/clock";
 
-/** Business rules for booking tickets. */
+/** Business rules for booking and cancelling tickets. */
 export class BookingService {
   constructor(
     private readonly events: EventRepository,
@@ -37,6 +42,35 @@ export class BookingService {
     throw new ValidationError(notEnoughSeatsMessage(latest.seatsAvailable, tickets));
   }
 
+  /** The user's own bookings with event details, newest first. */
+  getMyBookings(userId: string): Promise<BookingWithEvent[]> {
+    return this.bookings.findByUser(userId);
+  }
+
+  /** Business rule 5: only the owner can cancel, only before the event starts, only once. */
+  async cancelBooking(userId: string, bookingId: string): Promise<Booking> {
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) {
+      throw new NotFoundError("Booking not found");
+    }
+    if (booking.userId !== userId) {
+      throw new ForbiddenError("You can only cancel your own bookings");
+    }
+    if (booking.status === "CANCELLED") {
+      throw new ConflictError(ALREADY_CANCELLED_MESSAGE);
+    }
+    if (booking.event.dateTime <= this.clock.now()) {
+      throw new ValidationError("Event has already started");
+    }
+
+    const cancelled = await this.bookings.cancelAndReturnSeats(bookingId);
+    if (!cancelled) {
+      // Another request cancelled it between our check above and the atomic update.
+      throw new ConflictError(ALREADY_CANCELLED_MESSAGE);
+    }
+    return cancelled;
+  }
+
   /** Rules 2 and 3: the event must not have started, and enough seats must be left. */
   private ensureBookable(event: Event, tickets: number): void {
     if (event.dateTime <= this.clock.now()) {
@@ -47,6 +81,8 @@ export class BookingService {
     }
   }
 }
+
+const ALREADY_CANCELLED_MESSAGE = "Booking is already cancelled";
 
 function notEnoughSeatsMessage(seatsLeft: number, requested: number): string {
   return `Not enough seats available: ${seatsLeft} left, ${requested} requested`;
