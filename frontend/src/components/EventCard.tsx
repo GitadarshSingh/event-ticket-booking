@@ -1,4 +1,5 @@
 import type { EventItem } from '../types/event'
+import { formatPrice } from '../utils/formatPrice'
 
 type Props = {
   event: EventItem
@@ -22,7 +23,7 @@ export function EventCard({ event, onBook }: Props) {
       <p className="text-sm text-gray-600">{event.venue}</p>
 
       <div className="mt-4 mb-3 flex items-center justify-between">
-        <span className="text-lg font-semibold text-gray-900">{`₹${event.ticketPrice}`}</span>
+        <span className="text-lg font-semibold text-gray-900">{formatPrice(event.ticketPrice)}</span>
         <span className="text-sm text-gray-600">
           {`${event.seatsAvailable} ${event.seatsAvailable === 1 ? 'seat' : 'seats'} left`}
         </span>

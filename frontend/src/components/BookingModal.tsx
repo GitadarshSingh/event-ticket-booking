@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { EventItem } from '../types/event'
+import { formatPrice } from '../utils/formatPrice'
 
 type Props = {
   event: EventItem
@@ -50,7 +51,7 @@ export function BookingModal({ event, onConfirm, onClose }: Props) {
             )}
           </div>
 
-          <p className="text-lg font-semibold text-gray-900">{`Total: ₹${total}`}</p>
+          <p className="text-lg font-semibold text-gray-900">{`Total: ${formatPrice(total)}`}</p>
 
           <div className="flex gap-3">
             <button type="button" onClick={onClose} className="flex-1 rounded-md border border-gray-300 py-2 font-medium text-gray-700">
