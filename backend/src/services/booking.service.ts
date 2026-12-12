@@ -9,6 +9,8 @@ import type { BookingRepository, BookingWithEvent } from "../repositories/bookin
 import type { EventRepository } from "../repositories/event.repository";
 import type { Clock } from "../utils/clock";
 
+const ALREADY_CANCELLED_MESSAGE = "Booking is already cancelled";
+
 /** Business rules for booking and cancelling tickets. */
 export class BookingService {
   constructor(
@@ -47,21 +49,12 @@ export class BookingService {
     return this.bookings.findByUser(userId);
   }
 
-  /** Business rule 5: only the owner can cancel, only before the event starts, only once. */
   async cancelBooking(userId: string, bookingId: string): Promise<Booking> {
     const booking = await this.bookings.findById(bookingId);
     if (!booking) {
       throw new NotFoundError("Booking not found");
     }
-    if (booking.userId !== userId) {
-      throw new ForbiddenError("You can only cancel your own bookings");
-    }
-    if (booking.status === "CANCELLED") {
-      throw new ConflictError(ALREADY_CANCELLED_MESSAGE);
-    }
-    if (booking.event.dateTime <= this.clock.now()) {
-      throw new ValidationError("Event has already started");
-    }
+    this.ensureCancellable(booking, userId);
 
     const cancelled = await this.bookings.cancelAndReturnSeats(bookingId);
     if (!cancelled) {
@@ -80,9 +73,20 @@ export class BookingService {
       throw new ValidationError(notEnoughSeatsMessage(event.seatsAvailable, tickets));
     }
   }
-}
 
-const ALREADY_CANCELLED_MESSAGE = "Booking is already cancelled";
+  /** Rule 5: only the owner, only once, only before the event starts. */
+  private ensureCancellable(booking: BookingWithEvent, userId: string): void {
+    if (booking.userId !== userId) {
+      throw new ForbiddenError("You can only cancel your own bookings");
+    }
+    if (booking.status === "CANCELLED") {
+      throw new ConflictError(ALREADY_CANCELLED_MESSAGE);
+    }
+    if (booking.event.dateTime <= this.clock.now()) {
+      throw new ValidationError("Event has already started");
+    }
+  }
+}
 
 function notEnoughSeatsMessage(seatsLeft: number, requested: number): string {
   return `Not enough seats available: ${seatsLeft} left, ${requested} requested`;

@@ -8,18 +8,21 @@ import type {
 // SQLite handles one write at a time, so give busy moments extra patience
 const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 10_000 };
 
+// Bookings are always read together with their event
+const WITH_EVENT = { event: true } as const;
+
 /** BookingRepository backed by Prisma (the real database). */
 export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   findById(id: string): Promise<BookingWithEvent | null> {
-    return this.prisma.booking.findUnique({ where: { id }, include: { event: true } });
+    return this.prisma.booking.findUnique({ where: { id }, include: WITH_EVENT });
   }
 
   findByUser(userId: string): Promise<BookingWithEvent[]> {
     return this.prisma.booking.findMany({
       where: { userId },
-      include: { event: true },
+      include: WITH_EVENT,
       orderBy: { bookedAt: "desc" },
     });
   }
