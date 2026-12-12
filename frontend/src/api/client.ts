@@ -15,6 +15,9 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   // token bheja tha aur 401 aaya = session khatam
   if (res.status === 401 && token) onUnauthorized()
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(typeof body?.error === 'string' ? body.error : 'Something went wrong. Please try again.')
+  }
   return (res.status === 204 ? undefined : await res.json()) as T
 }
