@@ -19,6 +19,11 @@ function renderAt() {
   )
 }
 
+function loginAs(role: 'USER' | 'ADMIN') {
+  localStorage.setItem('token', 'test-token')
+  localStorage.setItem('user', JSON.stringify({ id: '1', name: 'A', email: 'a@b.com', role }))
+}
+
 describe('ProtectedRoute', () => {
   it('redirects to login when not logged in', () => {
     renderAt()
@@ -27,8 +32,7 @@ describe('ProtectedRoute', () => {
   })
 
   it('shows the page when logged in', () => {
-    localStorage.setItem('token', 'test-token')
-    localStorage.setItem('user', JSON.stringify({ id: '1', name: 'A', email: 'a@b.com', role: 'USER' }))
+    loginAs('USER')
     renderAt()
     expect(screen.getByText('Secret page')).toBeInTheDocument()
   })
