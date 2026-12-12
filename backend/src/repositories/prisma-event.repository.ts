@@ -38,25 +38,33 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   search(filters: EventSearchFilters, now: Date): Promise<Event[]> {
-    // Prisma ignores any filter whose value is undefined.
-    // SQLite's LIKE (used by "contains") is case-insensitive for English letters.
-    const where: Prisma.EventWhereInput = {
-      name: { contains: filters.name },
-      venue: { contains: filters.venue },
-      category: filters.category,
-      dateTime: {
-        gt: filters.includePast ? undefined : now,
-        gte: filters.dateFrom,
-        lte: filters.dateTo,
-      },
-      ticketPrice: { gte: filters.minPrice, lte: filters.maxPrice },
-    };
-
-    return this.prisma.event.findMany({ where, orderBy: { dateTime: "asc" } });
+    return this.prisma.event.findMany({
+      where: buildSearchWhere(filters, now),
+      orderBy: { dateTime: "asc" },
+    });
   }
 
   // Built with TDD in Prompt 8.
   addSeats(): Promise<Event> {
     throw new Error("Not implemented yet (Prompt 8)");
   }
+}
+
+/**
+ * Turns the search filters into a Prisma query.
+ * Prisma ignores any filter whose value is undefined, and SQLite's LIKE
+ * (used by "contains") is case-insensitive for English letters.
+ */
+function buildSearchWhere(filters: EventSearchFilters, now: Date): Prisma.EventWhereInput {
+  return {
+    name: { contains: filters.name },
+    venue: { contains: filters.venue },
+    category: filters.category,
+    dateTime: {
+      gt: filters.includePast ? undefined : now,
+      gte: filters.dateFrom,
+      lte: filters.dateTo,
+    },
+    ticketPrice: { gte: filters.minPrice, lte: filters.maxPrice },
+  };
 }

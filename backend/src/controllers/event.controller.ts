@@ -2,12 +2,7 @@ import type { Request, Response } from "express";
 import type { EventService } from "../services/event.service";
 import { eventSearchSchema } from "../validation/event-search.schemas";
 import { createEventSchema, updateEventSchema } from "../validation/event.schemas";
-import { parseBody } from "../validation/parse-body";
-
-/** Drops query parameters sent empty (e.g. "?name=&venue=") so they act as "no filter". */
-function withoutBlankValues(query: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== ""));
-}
+import { parseBody, withoutBlankValues } from "../validation/parse-body";
 
 /** HTTP layer for events. */
 export class EventController {
