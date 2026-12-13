@@ -431,17 +431,9 @@ Ran all test suites.
 ### 4. Admin Dashboard
 ![Admin Dashboard](./Admin%20Dashboard.png)
 
-![Backend Test Coverage](image.png)
 
-### Login Page
-
-### Home page
-
-### Booking modal
-
-### My Bookings page
-
-### Admin Dashboard
+### 6. Booking Cancellation
+![Booking Cancellation](./Booking%20Cancellation.png)
 
 <details>
 <summary><b>Screenshot checklist</b></summary>
