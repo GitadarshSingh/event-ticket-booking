@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { api } from '../api/client'
 import { Skeleton } from '../components/Skeleton'
 import { Toast, type ToastData } from '../components/Toast'
+import { useEscape } from '../hooks/useEscape'
 import type { Booking } from '../types/booking'
 import { formatPrice } from '../utils/formatPrice'
 
@@ -18,6 +19,8 @@ export function MyBookings() {
   const [toast, setToast] = useState<ToastData | null>(null)
   const [reload, setReload] = useState(0)
   const closeToast = useCallback(() => setToast(null), [])
+  const closeDialog = useCallback(() => setSelected(null), [])
+  useEscape(closeDialog)
 
   useEffect(() => {
     api<{ bookings: Booking[] }>('/bookings/me')

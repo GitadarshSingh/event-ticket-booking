@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useEscape } from '../hooks/useEscape'
 import type { EventItem } from '../types/event'
 import { formatPrice } from '../utils/formatPrice'
 
@@ -11,6 +12,7 @@ type Props = {
 export function BookingModal({ event, onConfirm, onClose }: Props) {
   const [value, setValue] = useState('1')
   const [loading, setLoading] = useState(false)
+  useEscape(onClose)
 
   const tickets = Number(value)
   const valid = Number.isInteger(tickets) && tickets >= 1 && tickets <= event.seatsAvailable

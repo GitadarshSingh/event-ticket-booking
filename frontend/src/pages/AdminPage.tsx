@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../api/client'
 import { Skeleton } from '../components/Skeleton'
 import { Toast, type ToastData } from '../components/Toast'
+import { useEscape } from '../hooks/useEscape'
 import type { EventItem } from '../types/event'
 import {
   validateEvent,
@@ -65,6 +66,15 @@ export function AdminPage() {
 
   const [toast, setToast] = useState<ToastData | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
+  const closeBoxes = useCallback(() => {
+    setDeleting(null)
+    setDeleteError('')
+    setSeatsFor(null)
+    setSeatsValue('')
+    setSeatsFieldError('')
+    setSeatsError('')
+  }, [])
+  useEscape(closeBoxes)
 
   useEffect(() => {
     let ignore = false
