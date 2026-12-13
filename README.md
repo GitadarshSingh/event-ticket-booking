@@ -1,8 +1,25 @@
-# Event Ticket Booking System
+<a id="top"></a>
+
+<div align="center">
+
+# 🎟️ Event Ticket Booking System
+
+**Search events, book tickets and manage seats. Built test-first.**
+
+![Backend tests](https://img.shields.io/badge/Backend_tests-189_passing-success) ![Frontend tests](https://img.shields.io/badge/Frontend_tests-103_passing-success) ![Coverage](https://img.shields.io/badge/Backend_coverage-100%25-success)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white) ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB) ![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?logo=tailwindcss&logoColor=white)
+
+[Features](#s0) · [Tech stack](#s1) · [Architecture](#s2) · [Setup](#s3) · [Scripts](#s4) · [API endpoints](#s5) · [Business rules](#s6) · [Design decisions](#s7) · [Tests](#s8) · [My AI Usage](#s10)
+
+</div>
+
+---
 
 A full-stack web app where users search for events, book tickets and cancel bookings, and admins manage events and seats. It was built as a test-driven development (TDD) kata: a REST API in Express and a React frontend.
 
-## Features
+<a id="s0"></a>
+
+## ✨ Features
 
 **Users**
 - Register and log in (JWT, token valid for 1 hour)
@@ -21,7 +38,11 @@ A full-stack web app where users search for events, book tickets and cancel book
 - Visible focus ring, ARIA attributes, Escape closes dialogs
 - Responsive layout (checked at 375, 768 and 1280 px)
 
-## Tech stack
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s1"></a>
+
+## 🧰 Tech stack
 
 | Part | Technology |
 |---|---|
@@ -29,7 +50,11 @@ A full-stack web app where users search for events, book tickets and cancel book
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router |
 | Testing | Jest and Supertest (backend), Vitest and React Testing Library (frontend) |
 
-## Architecture
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s2"></a>
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
@@ -57,7 +82,11 @@ event-ticket-booking/
 |-- README.md
 ```
 
-## Setup on a fresh computer
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s3"></a>
+
+## 🚀 Setup on a fresh computer
 
 ### Requirements
 
@@ -122,7 +151,11 @@ npm run dev
 | Admin | `admin@example.com` | `Admin@1234` |
 | User | `user@example.com` | `User@1234` |
 
-## Scripts
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s4"></a>
+
+## 📜 Scripts
 
 | Folder | Command | What it does |
 |---|---|---|
@@ -137,7 +170,11 @@ npm run dev
 | frontend | `npm run build` | Type-check and build for production |
 | frontend | `npx vitest run` | Run all frontend tests once |
 
-## API endpoints
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s5"></a>
+
+## 🔌 API endpoints
 
 Base URL: `http://localhost:3000`. Every endpoint except health, register and login needs the header `Authorization: Bearer <token>`. Errors look like `{ "error": "message" }`.
 
@@ -158,7 +195,11 @@ Base URL: `http://localhost:3000`. Every endpoint except health, register and lo
 
 Categories: `concert`, `conference`, `sports`, `theatre`. Booking status: `CONFIRMED`, `CANCELLED`.
 
-## Business rules
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s6"></a>
+
+## 📏 Business rules
 
 **Events**
 - Event codes are unique. An event may keep its own code when edited.
@@ -185,7 +226,11 @@ Categories: `concert`, `conference`, `sports`, `theatre`. Booking status: `CONFI
 - `minPrice` cannot be more than `maxPrice`, and `dateFrom` cannot be after `dateTo`.
 - A date-only `dateTo` includes that whole day.
 
-## Design decisions
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s7"></a>
+
+## 💡 Design decisions
 
 - **Layered backend:** each layer has one job, so business rules are easy to test.
 - **Injected repositories and clock:** services do not depend directly on Prisma or the system time.
@@ -199,7 +244,11 @@ Categories: `concert`, `conference`, `sports`, `theatre`. Booking status: `CONFI
 - The token is stored in `localStorage`, which is simple but readable by injected scripts (XSS).
 - Prices are stored as floating-point numbers. A real payment system should use integers (paise or cents) or a decimal type.
 
-## Tests
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s8"></a>
+
+## 🧪 Tests
 
 The project was built test-first: a failing test (RED), the smallest code to pass it (GREEN), then cleanup (REFACTOR).
 
@@ -213,7 +262,8 @@ npx vitest run
 
 Backend tests use a separate SQLite file configured in `backend/.env.test` (test-only values), which is reset before every run.
 
-### Backend test report (189 tests)
+<details>
+<summary><b>📊 Backend test report (189 tests)</b></summary>
 
 Output of `npm run test:report`, also saved in [`backend/test-report.txt`](backend/test-report.txt):
 
@@ -298,6 +348,8 @@ Ran all test suites.
 
 ```
 
+</details>
+
 ### Frontend test result
 
 ```text
@@ -305,7 +357,14 @@ Ran all test suites.
       Tests  103 passed (103)
 ```
 
-## Screenshots to take
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s9"></a>
+
+## 📸 Screenshots to take
+
+<details>
+<summary><b>Screenshot checklist</b></summary>
 
 - [ ] Register page with validation messages
 - [ ] Login page with the "Invalid email or password" error
@@ -327,7 +386,13 @@ Ran all test suites.
 - [ ] Terminal: backend tests with coverage
 - [ ] Terminal: frontend tests passing
 
-## My AI Usage
+</details>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="s10"></a>
+
+## 🤖 My AI Usage
 
 ### Tools used
 
@@ -359,3 +424,5 @@ In TDD, I write the test first and then the code.
 For example, a test can say that the button must be disabled for a sold out event. The test fails first. After I write the code, it passes.
 Then I can clean the code without fear, because the tests tell me if something breaks.
 I also learned that tests do not catch everything, so I still check the app myself.
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
