@@ -423,7 +423,14 @@ Ran all test suites.
 
 ### Login Page
 
-![Login Page](image.png)
+### Home page
+
+### Booking modal
+
+### My Bookings page
+
+### Admin Dashboard
+
 <details>
 <summary><b>Screenshot checklist</b></summary>
 
