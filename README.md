@@ -435,6 +435,14 @@ Ran all test suites.
 
 ![Booking Cancellation](./Booking%20Cancellation.png)
 
+### 7. Backend Tests with Coverage
+
+![Backend Test Coverage](./backend-test-coverage.png)
+
+### 8. Frontend Test Results
+
+![Frontend Test Results](./frontend-test-results.png)
+
 <details>
 <summary><b>Screenshot checklist</b></summary>
 
