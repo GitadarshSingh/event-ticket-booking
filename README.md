@@ -420,6 +420,10 @@ Ran all test suites.
 ### Backend Test Coverage
 
 ![Backend Test Coverage](image.png)
+
+### Login Page
+
+![Login Page](image.png)
 <details>
 <summary><b>Screenshot checklist</b></summary>
 
