@@ -1,132 +1,345 @@
 # Event Ticket Booking System
 
-A full-stack TDD kata: users browse events and book tickets, admins manage events.
-
-- **Backend:** Node.js, TypeScript, Express, Prisma (SQLite), JWT, Zod
-- **Frontend:** React + Tailwind (coming soon)
-- **Tests:** Jest + Supertest, built test-first (RED, GREEN, REFACTOR)
+A full-stack web app where users search for events, book tickets and cancel bookings, and admins manage events and seats. It was built as a test-driven development (TDD) kata: a REST API in Express and a React frontend.
 
 ## Features
 
-- Register and log in with JWT authentication (token valid for 1 hour)
-- Two roles: **USER** and **ADMIN**
-- Admins create, update and delete events and add extra seats
-- Users list upcoming events, search with filters, book tickets and cancel their own bookings
-- Seats are updated inside one database transaction, so two people can never book the same last seat
+**Users**
+- Register and log in (JWT, token valid for 1 hour)
+- See upcoming events and search them with filters
+- Book tickets with a live total price
+- View their own bookings and cancel them (with a confirmation step)
+- Are logged out automatically when the session expires (on the next API call)
 
-## Business rules
+**Admins**
+- Add, edit and delete events (delete asks for confirmation)
+- Add extra seats to an event
+- The admin page is visible only to admins
 
-- Event codes are unique.
-- An event that has already started cannot be booked or cancelled.
-- A booking needs enough seats left.
-- Only the owner can cancel a booking, and only once.
-- Cancelling a booking returns the seats to the event.
+**User experience**
+- Loading skeletons, success and error messages
+- Visible focus ring, ARIA attributes, Escape closes dialogs
+- Responsive layout (checked at 375, 768 and 1280 px)
 
-## Project structure
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Backend | Node.js, TypeScript, Express 5, Prisma, SQLite, Zod, JWT (jsonwebtoken, bcryptjs) |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router |
+| Testing | Jest and Supertest (backend), Vitest and React Testing Library (frontend) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Browser: React app] -->|HTTP JSON + Bearer token| R[Routes]
+    subgraph API[Express API]
+        R --> C[Controllers]
+        C --> S[Services]
+        S --> P[Repositories]
+        E[Error middleware]
+    end
+    P --> D[(SQLite via Prisma)]
+```
+
+- **Routes** map URLs to controllers and attach the auth middleware.
+- **Controllers** read and validate the request and send the response.
+- **Services** hold the business rules.
+- **Repositories** talk to the database.
+- **Error middleware** turns custom error classes into `{ "error": "message" }`.
 
 ```text
 event-ticket-booking/
-├── backend/     Express API, Prisma schema, tests, seed script
-├── frontend/    React + Tailwind app (coming soon)
-├── prompts/     Exported AI chat conversations used while building
-└── README.md
+|-- backend/     Express API, Prisma schema and migrations, tests, seed script
+|-- frontend/    React app
+|-- prompts/     Exported AI chat conversations
+|-- README.md
 ```
 
-The backend is layered: **routes → controllers → services → repositories**.
+## Setup on a fresh computer
 
-- Routes map URLs to controllers.
-- Controllers read the request and send the response.
-- Services hold the business rules.
-- Repositories talk to the database (Prisma).
-- Custom error classes are turned into JSON responses by one error middleware.
+### Requirements
 
-## Getting started
+- Git
+- Node.js (current LTS release) and npm
 
-Requirements: Node.js and npm.
+```bash
+git clone <your-repo-url>
+cd event-ticket-booking
+```
+
+### 1. Backend (first terminal)
 
 ```bash
 cd backend
 npm install
 ```
 
-Create your environment files from the example (`backend/.env.example`):
+Create the `.env` file:
 
 ```bash
-cp .env.example .env
+cp .env.example .env              # macOS / Linux
+Copy-Item .env.example .env       # Windows PowerShell
 ```
 
-On Windows PowerShell use `Copy-Item .env.example .env`. Then set `JWT_SECRET` in `.env` to any long random string. Never commit `.env`.
+| Variable | Meaning | Example |
+|---|---|---|
+| `PORT` | API port | `3000` |
+| `DATABASE_URL` | SQLite database file | `file:./dev.db` |
+| `JWT_SECRET` | Secret used to sign tokens. Set your own long random string | |
+| `CORS_ORIGIN` | Frontend address allowed to call the API | `http://localhost:5173` |
 
-Create the database tables, load the demo data and start the server:
+Never commit `.env`. Then generate the Prisma client, apply the migrations, load demo data and start the API:
 
 ```bash
-npx prisma db push
+npm run db:generate
+npx prisma migrate deploy
 npm run seed
 npm run dev
 ```
 
 The API runs on `http://localhost:3000`.
 
-## Scripts (run inside `/backend`)
+### 2. Frontend (second terminal)
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the API with auto-reload |
-| `npm run build` | Compile TypeScript to `dist/` |
-| `npm start` | Run the compiled server |
-| `npm run seed` | Create demo users and 12 demo events |
-| `npm test` | Reset the test database and run all tests |
-| `npm run test:coverage` | Run tests and print the coverage table |
-| `npm run test:report` | Save the full test and coverage output to `test-report.txt` |
+```bash
+cd frontend
+npm install
+cp .env.example .env              # macOS / Linux
+Copy-Item .env.example .env       # Windows PowerShell
+npm run dev
+```
 
-## Demo data
+`VITE_API_URL` in `.env` must point to the API (`http://localhost:3000/api`). Open `http://localhost:5173`.
 
-`npm run seed` creates two users and 12 events (all four categories, one sold out, one already in the past). Running it again resets them.
+### Demo accounts
+
+`npm run seed` creates two users and 12 events (all four categories, one sold out, one in the past). Running it again resets them.
 
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@example.com` | `Admin@1234` |
 | User | `user@example.com` | `User@1234` |
 
-## API Endpoints
+## Scripts
 
-Base URL: `http://localhost:3000`. Every endpoint except health, register and login needs the header `Authorization: Bearer <token>`. Errors always look like `{ "error": "message" }`.
+| Folder | Command | What it does |
+|---|---|---|
+| backend | `npm run dev` | Start the API with auto-reload |
+| backend | `npm run build` | Compile TypeScript to `dist/` |
+| backend | `npm start` | Run the compiled server |
+| backend | `npm run seed` | Create demo users and events |
+| backend | `npm test` | Reset the test database and run all tests |
+| backend | `npm run test:coverage` | Run tests with the coverage table |
+| backend | `npm run test:report` | Save test and coverage output to `test-report.txt` |
+| frontend | `npm run dev` | Start the Vite dev server |
+| frontend | `npm run build` | Type-check and build for production |
+| frontend | `npx vitest run` | Run all frontend tests once |
+
+## API endpoints
+
+Base URL: `http://localhost:3000`. Every endpoint except health, register and login needs the header `Authorization: Bearer <token>`. Errors look like `{ "error": "message" }`.
 
 | Method | Path | Who | Request | Success | Errors |
 |---|---|---|---|---|---|
-| GET | `/api/health` | Public (liveness check) | – | 200 `{ status: "ok" }` | – |
-| POST | `/api/auth/register` | Public | `{ name, email, password }` (password min 8) | 201 `{ user }` | 400, 409 |
+| GET | `/api/health` | Public | - | 200 `{ status: "ok" }` | - |
+| POST | `/api/auth/register` | Public | `{ name, email, password }` | 201 `{ user }` | 400, 409 |
 | POST | `/api/auth/login` | Public | `{ email, password }` | 200 `{ token, user }` | 400, 401 |
-| GET | `/api/events` | Logged in | – | 200 `{ events }` (upcoming, soonest first) | 401 |
+| GET | `/api/events` | Logged in | - | 200 `{ events }` | 401 |
 | GET | `/api/events/search` | Logged in | query: `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice`, `includePast` | 200 `{ events }` | 400, 401 |
 | POST | `/api/events` | Admin | `{ eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable }` | 201 `{ event }` | 400, 401, 403, 409 |
-| PUT | `/api/events/:id` | Admin | any of the event fields (at least one) | 200 `{ event }` | 400, 401, 403, 404, 409 |
-| DELETE | `/api/events/:id` | Admin | – | 204 | 401, 403, 404 |
-| POST | `/api/events/:id/add-seats` | Admin | `{ seats }` (whole number >= 1) | 200 `{ event }` | 400, 401, 403, 404 |
-| POST | `/api/events/:id/book` | Logged in | `{ tickets }` (whole number >= 1) | 201 `{ booking }` | 400, 401, 404 |
-| GET | `/api/bookings/me` | Logged in | – | 200 `{ bookings }` (newest first, with event) | 401 |
-| POST | `/api/bookings/:id/cancel` | Booking owner | – | 200 `{ booking }` | 400, 401, 403, 404, 409 |
+| PUT | `/api/events/:id` | Admin | at least one event field | 200 `{ event }` | 400, 401, 403, 404, 409 |
+| DELETE | `/api/events/:id` | Admin | - | 204 | 401, 403, 404 |
+| POST | `/api/events/:id/add-seats` | Admin | `{ seats }` | 200 `{ event }` | 400, 401, 403, 404 |
+| POST | `/api/events/:id/book` | Logged in | `{ tickets }` | 201 `{ booking }` | 400, 401, 404 |
+| GET | `/api/bookings/me` | Logged in | - | 200 `{ bookings }` | 401 |
+| POST | `/api/bookings/:id/cancel` | Booking owner | - | 200 `{ booking }` | 400, 401, 403, 404, 409 |
 
-**Status codes:** 400 invalid input or business rule (not enough seats, event started) · 401 missing/invalid/expired token or wrong login · 403 not allowed (not admin, not your booking) · 404 not found · 409 conflict (duplicate email or event code, already cancelled).
+Categories: `concert`, `conference`, `sports`, `theatre`. Booking status: `CONFIRMED`, `CANCELLED`.
 
-**Categories:** `concert`, `conference`, `sports`, `theatre`. **Booking status:** `CONFIRMED`, `CANCELLED`.
+## Business rules
+
+**Events**
+- Event codes are unique. An event may keep its own code when edited.
+- Ticket price and seats cannot be negative. Seats must be a whole number.
+- Extra seats must be a whole number, at least 1.
+- The event list shows only upcoming events, soonest first. Search can include past events with `includePast=true`.
+- Deleting an event also deletes its bookings.
+
+**Booking**
+- An event that has started (including exactly at its start time) cannot be booked.
+- Tickets must be a whole number, at least 1, and not more than the seats left.
+- The total price uses the price at booking time, rounded to 2 decimals.
+
+**Cancelling**
+- Only the owner can cancel a booking.
+- A booking can be cancelled only once, and only before the event starts.
+- Cancelled seats go back to the event.
+
+**Accounts**
+- Emails are unique and passwords need at least 8 characters.
+- New registrations always get the USER role.
+
+**Search**
+- `minPrice` cannot be more than `maxPrice`, and `dateFrom` cannot be after `dateTo`.
+- A date-only `dateTo` includes that whole day.
+
+## Design decisions
+
+- **Layered backend:** each layer has one job, so business rules are easy to test.
+- **Injected repositories and clock:** services do not depend directly on Prisma or the system time.
+- **No overselling:** seats are decreased only if enough are left, in one database command inside a transaction. Cancelling uses the same idea, so a booking cannot be cancelled twice.
+- **Safe login:** the same error for an unknown email and a wrong password, and a password comparison runs in both cases to reduce timing leaks.
+- **Validation with Zod:** bad input is rejected before it reaches the business logic.
+- **Separate test database:** tests never touch development data.
+
+**Known trade-offs**
+- SQLite keeps setup simple but allows only one write at a time.
+- The token is stored in `localStorage`, which is simple but readable by injected scripts (XSS).
+- Prices are stored as floating-point numbers. A real payment system should use integers (paise or cents) or a decimal type.
 
 ## Tests
 
-The project was built with strict TDD: every feature starts with a failing test (RED), then the smallest code to pass it (GREEN), then a cleanup (REFACTOR), with one commit per step.
+The project was built test-first: a failing test (RED), the smallest code to pass it (GREEN), then cleanup (REFACTOR).
 
-```text
-Test Suites: 22 passed, 22 total
-Tests:       189 passed, 189 total
-Coverage:    100% statements, branches, functions and lines
+```bash
+cd backend
+npm test
+
+cd ../frontend
+npx vitest run
 ```
 
-The full coverage table is in [`backend/test-report.txt`](backend/test-report.txt). Regenerate it with `npm run test:report`. Tests use a separate SQLite file (`test.db`), which is reset before every run, so your development data is never touched.
+Backend tests use a separate SQLite file configured in `backend/.env.test` (test-only values), which is reset before every run.
 
-## How AI was used
+### Backend test report (189 tests)
 
-AI (Claude) acted as a pair-programming mentor: it suggested tests, implementations and refactors. I created the files, ran every command, confirmed the RED and GREEN results myself and committed each step. Commits written with AI help carry a `Co-authored-by: Claude <noreply@anthropic.com>` trailer. The exported chat conversations are in the [`prompts/`](prompts/) folder.
+Output of `npm run test:report`, also saved in [`backend/test-report.txt`](backend/test-report.txt):
 
-## Frontend
+```text
+PASS src/tests/events.test.ts (8.628 s)
+PASS src/tests/events-read.test.ts
+PASS src/tests/auth.test.ts
+PASS src/tests/booking.test.ts
+PASS src/tests/bookings.test.ts
+PASS src/tests/add-seats.test.ts
+PASS src/tests/error-handler.test.ts
+PASS src/app.test.ts
+PASS src/tests/auth-middleware.test.ts
+PASS src/tests/parse-body.test.ts
+PASS src/tests/prisma-event.repository.test.ts
+PASS src/tests/prisma-user.repository.test.ts
+PASS src/tests/seed-data.test.ts
+PASS src/test-utils/db.test.ts
+PASS src/tests/app-errors.test.ts
+PASS src/tests/booking-cancel.service.test.ts
+PASS src/tests/config-env.test.ts
+PASS src/tests/booking.service.test.ts
+PASS src/tests/require-admin.test.ts
+PASS src/tests/request-helpers.test.ts
+PASS src/utils/clock.test.ts
+PASS src/db/prisma.test.ts
+-------------------------------|---------|----------|---------|---------|-------------------
+File                           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------------------|---------|----------|---------|---------|-------------------
+All files                      |     100 |      100 |     100 |     100 |                   
+ src                           |     100 |      100 |     100 |     100 |                   
+  app.ts                       |     100 |      100 |     100 |     100 |                   
+ src/config                    |     100 |      100 |     100 |     100 |                   
+  env.ts                       |     100 |      100 |     100 |     100 |                   
+ src/controllers               |     100 |      100 |     100 |     100 |                   
+  auth.controller.ts           |     100 |      100 |     100 |     100 |                   
+  booking.controller.ts        |     100 |      100 |     100 |     100 |                   
+  event.controller.ts          |     100 |      100 |     100 |     100 |                   
+  request-helpers.ts           |     100 |      100 |     100 |     100 |                   
+ src/db                        |     100 |      100 |     100 |     100 |                   
+  prisma.ts                    |     100 |      100 |     100 |     100 |                   
+ src/errors                    |     100 |      100 |     100 |     100 |                   
+  app-errors.ts                |     100 |      100 |     100 |     100 |                   
+  messages.ts                  |     100 |      100 |     100 |     100 |                   
+ src/middleware                |     100 |      100 |     100 |     100 |                   
+  authenticate.ts              |     100 |      100 |     100 |     100 |                   
+  error-handler.ts             |     100 |      100 |     100 |     100 |                   
+  not-found.ts                 |     100 |      100 |     100 |     100 |                   
+  require-admin.ts             |     100 |      100 |     100 |     100 |                   
+ src/repositories              |     100 |      100 |     100 |     100 |                   
+  prisma-booking.repository.ts |     100 |      100 |     100 |     100 |                   
+  prisma-errors.ts             |     100 |      100 |     100 |     100 |                   
+  prisma-event.repository.ts   |     100 |      100 |     100 |     100 |                   
+  prisma-user.repository.ts    |     100 |      100 |     100 |     100 |                   
+ src/routes                    |     100 |      100 |     100 |     100 |                   
+  auth.routes.ts               |     100 |      100 |     100 |     100 |                   
+  booking.routes.ts            |     100 |      100 |     100 |     100 |                   
+  event.routes.ts              |     100 |      100 |     100 |     100 |                   
+  health.routes.ts             |     100 |      100 |     100 |     100 |                   
+ src/seed                      |     100 |      100 |     100 |     100 |                   
+  seed-data.ts                 |     100 |      100 |     100 |     100 |                   
+ src/services                  |     100 |      100 |     100 |     100 |                   
+  auth.service.ts              |     100 |      100 |     100 |     100 |                   
+  booking.service.ts           |     100 |      100 |     100 |     100 |                   
+  event-rules.ts               |     100 |      100 |     100 |     100 |                   
+  event.service.ts             |     100 |      100 |     100 |     100 |                   
+ src/utils                     |     100 |      100 |     100 |     100 |                   
+  clock.ts                     |     100 |      100 |     100 |     100 |                   
+ src/validation                |     100 |      100 |     100 |     100 |                   
+  auth.schemas.ts              |     100 |      100 |     100 |     100 |                   
+  booking.schemas.ts           |     100 |      100 |     100 |     100 |                   
+  event-search.schemas.ts      |     100 |      100 |     100 |     100 |                   
+  event.schemas.ts             |     100 |      100 |     100 |     100 |                   
+  parse-body.ts                |     100 |      100 |     100 |     100 |                   
+-------------------------------|---------|----------|---------|---------|-------------------
 
-The React + Tailwind frontend is coming soon.
+Test Suites: 22 passed, 22 total
+Tests:       189 passed, 189 total
+Snapshots:   0 total
+Time:        25.918 s, estimated 33 s
+Ran all test suites.
+
+```
+
+### Frontend test result
+
+```text
+ Test Files  23 passed (23)
+      Tests  103 passed (103)
+```
+
+## Screenshots to take
+
+- [ ] Register page with validation messages
+- [ ] Login page with the "Invalid email or password" error
+- [ ] Home page loading skeletons (use browser network throttling)
+- [ ] Home page with event cards, logged in as USER (include the sold-out event)
+- [ ] Home page with search filters applied
+- [ ] Booking modal showing the live total
+- [ ] Booking modal with an invalid ticket count
+- [ ] Success toast after booking
+- [ ] My Bookings with a confirmed booking
+- [ ] Cancel confirmation dialog
+- [ ] My Bookings after cancelling
+- [ ] Admin page with the add event form, logged in as ADMIN
+- [ ] Admin form with a duplicate event code error
+- [ ] Admin edit form filled with an event
+- [ ] Admin delete confirmation
+- [ ] Admin add seats box
+- [ ] Home page at 375 px width (mobile)
+- [ ] Terminal: backend tests with coverage
+- [ ] Terminal: frontend tests passing
+
+## My AI Usage
+
+### Tools used
+
+- Claude (pair-programming mentor)
+- _[Add any other AI tools you used]_
+
+### How I used them
+
+AI suggested tests, implementations and refactors. I created the files, ran the commands, confirmed the RED and GREEN results and committed each step. Commits written with AI help carry a `Co-authored-by: Claude <noreply@anthropic.com>` trailer. Exported chats are in [`prompts/`](prompts/).
+
+_[Edit this in your own words and add one or two real examples]_
+
+### Reflection: how AI impacted my workflow
+
+_[Write this yourself. Ideas: What became faster? What did AI get wrong? What did you have to check or fix? What did you learn about TDD? What would you do differently?]_

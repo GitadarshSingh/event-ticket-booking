@@ -1,4 +1,4 @@
-PASS src/tests/events.test.ts
+PASS src/tests/events.test.ts (8.628 s)
 PASS src/tests/events-read.test.ts
 PASS src/tests/auth.test.ts
 PASS src/tests/booking.test.ts
@@ -7,19 +7,19 @@ PASS src/tests/add-seats.test.ts
 PASS src/tests/error-handler.test.ts
 PASS src/app.test.ts
 PASS src/tests/auth-middleware.test.ts
-PASS src/tests/prisma-user.repository.test.ts
 PASS src/tests/parse-body.test.ts
 PASS src/tests/prisma-event.repository.test.ts
+PASS src/tests/prisma-user.repository.test.ts
 PASS src/tests/seed-data.test.ts
-PASS src/tests/booking-cancel.service.test.ts
 PASS src/test-utils/db.test.ts
-PASS src/tests/booking.service.test.ts
-PASS src/tests/request-helpers.test.ts
-PASS src/tests/config-env.test.ts
 PASS src/tests/app-errors.test.ts
-PASS src/db/prisma.test.ts
+PASS src/tests/booking-cancel.service.test.ts
+PASS src/tests/config-env.test.ts
+PASS src/tests/booking.service.test.ts
 PASS src/tests/require-admin.test.ts
+PASS src/tests/request-helpers.test.ts
 PASS src/utils/clock.test.ts
+PASS src/db/prisma.test.ts
 -------------------------------|---------|----------|---------|---------|-------------------
 File                           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------------------|---------|----------|---------|---------|-------------------
@@ -73,5 +73,5 @@ All files                      |     100 |      100 |     100 |     100 |
 Test Suites: 22 passed, 22 total
 Tests:       189 passed, 189 total
 Snapshots:   0 total
-Time:        19.619 s
+Time:        25.918 s, estimated 33 s
 Ran all test suites.
