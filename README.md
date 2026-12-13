@@ -417,7 +417,19 @@ Ran all test suites.
 <a id="s9"></a>
 
 ## 📸 Screenshots to take
-### Backend Test Coverage
+## 📸 Application Screenshots
+
+### 1. Login Page
+![Login Page](./Login.png)
+
+### 2. Booking Modal
+![Booking Modal](./Booking%20modal.png)
+
+### 3. My Bookings Page
+![My Bookings Page](./My%20Bookings%20page.png)
+
+### 4. Admin Dashboard
+![Admin Dashboard](./Admin%20Dashboard.png)
 
 ![Backend Test Coverage](image.png)
 
