@@ -65,7 +65,7 @@ event-ticket-booking/
 - Node.js (current LTS release) and npm
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/GitadarshSingh/event-ticket-booking.git
 cd event-ticket-booking
 ```
 
