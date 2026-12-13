@@ -431,9 +431,9 @@ Ran all test suites.
 ### 4. Admin Dashboard
 ![Admin Dashboard](./Admin%20Dashboard.png)
 
-
 ### 6. Booking Cancellation
-![Booking Cancellation](./Booking%20Cancellation.png)
+
+![Booking Cancellation](./Booking%20Cancellation.png.png)
 
 <details>
 <summary><b>Screenshot checklist</b></summary>
