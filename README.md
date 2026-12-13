@@ -433,7 +433,7 @@ Ran all test suites.
 
 ### 6. Booking Cancellation
 
-![Booking Cancellation](./Booking%20Cancellation.png.png)
+![Booking Cancellation](./Booking%20Cancellation.png)
 
 <details>
 <summary><b>Screenshot checklist</b></summary>
