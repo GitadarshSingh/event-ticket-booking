@@ -10,7 +10,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white) ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB) ![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?logo=tailwindcss&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![AWS EC2](https://img.shields.io/badge/AWS_EC2-FF9900?logo=amazonaws&logoColor=white)
 
 **🌐 Live demo: [http://13.202.72.114](http://13.202.72.114)**
-Admin: `admin@example.com` / `Admin@1234` · User: `user@example.com` / `User@1234`
+· User: `user@example.com` / `User@1234`
 
 [Features](#s0) · [Tech stack](#s1) · [Architecture](#s2) · [Setup](#s3) · [Deployment](#deploy) · [Scripts](#s4) · [API endpoints](#s5) · [Business rules](#s6) · [Design decisions](#s7) · [Tests](#s8) · [My AI Usage](#s10)
 
