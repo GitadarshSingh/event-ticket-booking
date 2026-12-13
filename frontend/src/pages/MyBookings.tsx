@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
+import { Skeleton } from '../components/Skeleton'
 import { Toast, type ToastData } from '../components/Toast'
 import type { Booking } from '../types/booking'
 import { formatPrice } from '../utils/formatPrice'
@@ -43,7 +44,7 @@ export function MyBookings() {
       <h1 className="mb-4 text-2xl font-semibold text-gray-900">My bookings</h1>
 
       {loading ? (
-        <p className="text-gray-600">{'Loading bookings\u2026'}</p>
+        <Skeleton label="Loading bookings" variant="row" count={2} />
       ) : error ? (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-red-700">{error}</p>
       ) : bookings.length === 0 ? (
