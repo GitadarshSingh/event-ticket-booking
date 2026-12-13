@@ -1,8 +1,34 @@
-# AI Prompts: Event Ticket Booking System
+<a id="top"></a>
 
-These are the prompts I used with Claude to build this project using TDD. I have only formatted them for readability; the wording is the same.
+<div align="center">
+
+# 🎟️ Event Ticket Booking System
+
+### AI prompts used to build it with Test-Driven Development
+
+![TDD](https://img.shields.io/badge/TDD-Red%20%E2%86%92%20Green%20%E2%86%92%20Refactor-success) ![Backend](https://img.shields.io/badge/Backend-Node.js%20%2B%20TypeScript-339933) ![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB) ![AI](https://img.shields.io/badge/Pair%20programmer-Claude-D97757)
+
+</div>
+
+> [!NOTE]
+> These are the prompts I used with Claude. I have only formatted them for readability; the wording is the same.
+
+## 📑 Contents
+
+| Phase | Prompts |
+|---|---|
+| 🧰 **Setup** | [0. Master context](#p0)<br>[1. Install tools and create the repo](#p1)<br>[2. Backend scaffold and test harness](#p2)<br>[3. Database schema](#p3) |
+| 🔐 **Authentication** | [4. Authentication (TDD)](#p4)<br>[5. Auth middleware and admin guard (TDD)](#p5) |
+| ⚙️ **Core backend** | [6. Events CRUD (TDD)](#p6)<br>[7. Listing and search (TDD)](#p7)<br>[8. Add seats (TDD)](#p8)<br>[9. Booking (TDD, the most important part)](#p9)<br>[10. My bookings and cancellation (TDD)](#p10) |
+| ✅ **Backend quality** | [11. Backend quality pass](#p11) |
+| 🎨 **Frontend** | [12. Frontend scaffold](#p12)<br>[13. Login and register pages](#p13)<br>[14. Events dashboard, search and booking](#p14)<br>[15. My Bookings page](#p15)<br>[16. Admin UI](#p16)<br>[17. Polish and responsiveness](#p17) |
+| 🚀 **Docs, submission and deployment** | [18. README and documentation](#p18)<br>[19. Final checks and submission](#p19)<br>[20. Deployment (bonus)](#p20) |
 
 ---
+
+# 🧰 Setup
+
+<a id="p0"></a>
 
 ## Prompt 0: Master context (paste first, every new chat)
 
@@ -53,7 +79,15 @@ git commit -m "feat: short title" -m "What AI did and what I did" -m "Co-authore
 
 Reply "Ready" and wait for my first task.
 
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
 ---
+
+# ⚙️ Project setup
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p1"></a>
 
 ## Prompt 1: Install tools and create the repo
 
@@ -67,7 +101,11 @@ Reply "Ready" and wait for my first task.
 
 Explain every command briefly.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p2"></a>
 
 ## Prompt 2: Backend scaffold and test harness
 
@@ -81,7 +119,11 @@ Explain every command briefly.
 
 Give me commit commands for each stage.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p3"></a>
 
 ## Prompt 3: Database schema
 
@@ -97,7 +139,19 @@ with relations and sensible indexes.
 
 Explain each field in simple words, run the migration, and set up a test helper that cleans all tables before each test. Add the repository layer interfaces (`UserRepository`, `EventRepository`, `BookingRepository`) so services can depend on abstractions. Give me the commit.
 
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
 ---
+
+# 🔐 Authentication and security
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+---
+
+# 🔐 Authentication
+
+<a id="p4"></a>
 
 ## Prompt 4: Authentication (TDD)
 
@@ -112,7 +166,11 @@ Show me the failing run (RED) and commit, then implement (GREEN) and commit, the
 
 Also write a short beginner explanation of how JWT works.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p5"></a>
 
 ## Prompt 5: Auth middleware and admin guard (TDD)
 
@@ -120,7 +178,19 @@ Also write a short beginner explanation of how JWT works.
 
 TDD an `authenticate` middleware (missing, malformed or expired token -> 401) and a `requireAdmin` middleware (normal user -> 403). Create a tiny test-only protected route to prove both work. Add a custom error class set (`ValidationError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`) and one central error handler that returns consistent JSON like `{ "error": "message" }`. Give me the commits for RED, GREEN, REFACTOR.
 
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
 ---
+
+# 🎟️ Core backend features
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+---
+
+# ⚙️ Core backend
+
+<a id="p6"></a>
 
 ## Prompt 6: Events CRUD (TDD)
 
@@ -143,7 +213,11 @@ Tests first, covering:
 
 Then implement through the service and repository layers. Commit at RED, GREEN, REFACTOR.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p7"></a>
 
 ## Prompt 7: Listing and search (TDD)
 
@@ -156,7 +230,11 @@ Test edge cases: no results, minPrice > maxPrice -> 400, invalid dates -> 400, c
 
 Use an injectable Clock so that tests don't depend on the real time. Give me commits at each stage.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p8"></a>
 
 ## Prompt 8: Add seats (TDD)
 
@@ -164,7 +242,11 @@ Use an injectable Clock so that tests don't depend on the real time. Give me com
 
 Tests: admin adds seats and the total increases; user -> 403; seats must be a whole number >= 1 (reject 0, negative, decimals, strings, missing); event not found -> 404; seats unchanged on invalid input. Then implement and commit at each stage.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p9"></a>
 
 ## Prompt 9: Booking (TDD, the most important part)
 
@@ -183,7 +265,11 @@ Tests first:
 
 Implement it with a database transaction and an atomic conditional update so seats can never go below zero. Explain in simple words why this matters. Commit at RED, GREEN, REFACTOR.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p10"></a>
 
 ## Prompt 10: My bookings and cancellation (TDD)
 
@@ -197,7 +283,19 @@ Tests first:
 
 Make the cancel flow transactional. Commit at each stage.
 
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
 ---
+
+# ✅ Backend quality
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+---
+
+# ✅ Backend quality
+
+<a id="p11"></a>
 
 ## Prompt 11: Backend quality pass
 
@@ -209,7 +307,19 @@ Make the cancel flow transactional. Commit at each stage.
 4. Add API docs (a short endpoint table in the README, or a Swagger/OpenAPI file).
 5. Give me the commits and save the test report output to a file I can paste into the README.
 
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
 ---
+
+# 🎨 Frontend
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+---
+
+# 🎨 Frontend
+
+<a id="p12"></a>
 
 ## Prompt 12: Frontend scaffold
 
@@ -226,7 +336,11 @@ Build:
 
 Add a `.env.example` with the API URL, and enable CORS in the backend. TDD the ProtectedRoute behaviour (redirects when not logged in). Give me commits.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p13"></a>
 
 ## Prompt 13: Login and register pages
 
@@ -234,7 +348,11 @@ Add a `.env.example` with the API URL, and enable CORS in the backend. TDD the P
 
 They should have a clean modern design, client-side validation with clear messages, loading states, server error display, and redirect to the dashboard after login. Write the component tests first (form validation, error messages, successful submit). Make it mobile-friendly. Give me commits.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p14"></a>
 
 ## Prompt 14: Events dashboard, search and booking
 
@@ -244,7 +362,11 @@ Build the home page showing upcoming events as attractive cards (category badge,
 
 Each card has a Book button that opens a modal with a ticket count picker (min 1, max seats left) and a live total price. The button must be disabled and labelled "Sold out" or "Started" when appropriate. Show success and error toasts. Write tests first for the button states and the modal validation. Give me commits.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p15"></a>
 
 ## Prompt 15: My Bookings page
 
@@ -252,7 +374,11 @@ Each card has a Book button that opens a modal with a ticket count picker (min 1
 
 List the user's bookings (event name, venue, date, tickets, total price, booked at, status badge). Show a Cancel button only on confirmed bookings whose event hasn't started, with a confirmation dialog and success/error feedback. Handle the empty state nicely. Write tests first and give me commits.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p16"></a>
 
 ## Prompt 16: Admin UI
 
@@ -260,7 +386,11 @@ List the user's bookings (event name, venue, date, tickets, total price, booked 
 
 Build an admin page with: a form to add an event, edit an existing event, delete an event (with confirmation), and add seats to an event. Show backend errors clearly (for example "event code already exists"). Write tests first for the form validation and for non-admins being blocked from the page. Give me commits.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p17"></a>
 
 ## Prompt 17: Polish and responsiveness
 
@@ -268,7 +398,19 @@ Build an admin page with: a form to add an event, edit an existing event, delete
 
 Review all pages for responsiveness (mobile, tablet, desktop), accessibility (labels, focus states, aria attributes, contrast), consistent colours and spacing, and loading skeletons. Suggest and apply improvements to make the design look professional and creative. Run the frontend tests and fix any failures. Give me the commits.
 
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
 ---
+
+# 🚀 Delivery
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+---
+
+# 🚀 Docs, submission and deployment
+
+<a id="p18"></a>
 
 ## Prompt 18: README and documentation
 
@@ -276,7 +418,11 @@ Review all pages for responsiveness (mobile, tablet, desktop), accessibility (la
 
 Include: a clear project explanation, features, tech stack, architecture diagram (text or Mermaid), step-by-step setup for backend and frontend on a fresh computer (install, .env, migrate, seed, run), how to run tests, the test report (paste the real coverage output), a list of screenshots I need to take (tell me exactly which pages and states), the business rules, design decisions, and a "My AI Usage" section as a template with these headings: tools used, how I used them, reflection on how AI impacted my workflow. Leave placeholders for me to write the reflection in my own honest words.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p19"></a>
 
 ## Prompt 19: Final checks and submission
 
@@ -286,10 +432,18 @@ Include: a clear project explanation, features, tech stack, architecture diagram
 2. Show me the commands to list commits missing the trailer so I can check.
 3. Show me how to create and verify the bundle: `git bundle create <my-full-name>.bundle --all`, then `git bundle verify <my-full-name>.bundle`. Also explain how to push to a public GitHub repo as the alternative.
 
----
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
+<a id="p20"></a>
 
 ## Optional Prompt 20: Deployment (bonus)
 
 **Task 20 (optional): Help me deploy.**
 
 Suggest the simplest free option for the backend with a database, and for the frontend (for example Render/Railway and Vercel/Netlify). Give step-by-step instructions, environment variable setup and CORS changes. Note that SQLite files can be wiped on some hosts, so recommend a persistent option or PostgreSQL if needed.
+
+<p align="right"><a href="#-contents">⬆ Back to contents</a></p>
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
