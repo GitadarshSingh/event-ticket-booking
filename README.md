@@ -331,15 +331,31 @@ Ran all test suites.
 
 ### Tools used
 
-- Claude (pair-programming mentor)
-- _[Add any other AI tools you used]_
+- Claude (used for most of the project: tests, code, refactoring, debugging and README)
 
 ### How I used them
 
 AI suggested tests, implementations and refactors. I created the files, ran the commands, confirmed the RED and GREEN results and committed each step. Commits written with AI help carry a `Co-authored-by: Claude <noreply@anthropic.com>` trailer. Exported chats are in [`prompts/`](prompts/).
 
-_[Edit this in your own words and add one or two real examples]_
 
 ### Reflection: how AI impacted my workflow
 
-_[Write this yourself. Ideas: What became faster? What did AI get wrong? What did you have to check or fix? What did you learn about TDD? What would you do differently?]_
+**What became easier**
+
+I was new to Node and TypeScript. Claude helped me learn step by step.
+For example, it compared Controller, Service and Repository with Spring Boot, so I understood them faster.
+It also helped me set up tools like Prisma, JWT, Vite and Tailwind.
+
+**What problems I faced**
+
+AI was not always correct, so I had to check its work.
+For example, the health API was first made at `/health`, but the task needed `/api/health`.
+Some mistakes were mine. For example, `mkdir -p` did not work in PowerShell, so I used commas instead.
+I ran the tests, checked `git status` and tested the app in the browser.
+
+**What I learned from TDD**
+
+In TDD, I write the test first and then the code.
+For example, a test can say that the button must be disabled for a sold out event. The test fails first. After I write the code, it passes.
+Then I can clean the code without fear, because the tests tell me if something breaks.
+I also learned that tests do not catch everything, so I still check the app myself.
