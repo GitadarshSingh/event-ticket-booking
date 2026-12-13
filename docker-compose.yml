@@ -1,0 +1,20 @@
+services:
+  backend:
+    image: adarshwithdocker/event-ticket-booking:backend
+    environment:
+      PORT: 3000
+      DATABASE_URL: file:/data/prod.db
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGIN: http://${PUBLIC_HOST}
+    volumes:
+      - db-data:/data
+    restart: unless-stopped
+  frontend:
+    image: adarshwithdocker/event-ticket-booking:frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+volumes:
+  db-data:
