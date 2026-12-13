@@ -417,7 +417,9 @@ Ran all test suites.
 <a id="s9"></a>
 
 ## 📸 Screenshots to take
+### Backend Test Coverage
 
+![Backend Test Coverage](image.png)
 <details>
 <summary><b>Screenshot checklist</b></summary>
 
