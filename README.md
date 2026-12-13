@@ -7,15 +7,18 @@
 **Search events, book tickets and manage seats. Built test-first.**
 
 ![Backend tests](https://img.shields.io/badge/Backend_tests-189_passing-success) ![Frontend tests](https://img.shields.io/badge/Frontend_tests-103_passing-success) ![Coverage](https://img.shields.io/badge/Backend_coverage-100%25-success)
-![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white) ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB) ![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white) ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB) ![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?logo=tailwindcss&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![AWS EC2](https://img.shields.io/badge/AWS_EC2-FF9900?logo=amazonaws&logoColor=white)
 
-[Features](#s0) · [Tech stack](#s1) · [Architecture](#s2) · [Setup](#s3) · [Scripts](#s4) · [API endpoints](#s5) · [Business rules](#s6) · [Design decisions](#s7) · [Tests](#s8) · [My AI Usage](#s10)
+**🌐 Live demo: [http://13.202.72.114](http://13.202.72.114)**
+Admin: `admin@example.com` / `Admin@1234` · User: `user@example.com` / `User@1234`
+
+[Features](#s0) · [Tech stack](#s1) · [Architecture](#s2) · [Setup](#s3) · [Deployment](#deploy) · [Scripts](#s4) · [API endpoints](#s5) · [Business rules](#s6) · [Design decisions](#s7) · [Tests](#s8) · [My AI Usage](#s10)
 
 </div>
 
 ---
 
-A full-stack web app where users search for events, book tickets and cancel bookings, and admins manage events and seats. It was built as a test-driven development (TDD) kata: a REST API in Express and a React frontend.
+A full-stack web app where users search for events, book tickets and cancel bookings, and admins manage events and seats. It was built as a test-driven development (TDD) kata: a REST API in Express and a React frontend. It is deployed on AWS EC2 with Docker.
 
 <a id="s0"></a>
 
@@ -49,6 +52,7 @@ A full-stack web app where users search for events, book tickets and cancel book
 | Backend | Node.js, TypeScript, Express 5, Prisma, SQLite, Zod, JWT (jsonwebtoken, bcryptjs) |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router |
 | Testing | Jest and Supertest (backend), Vitest and React Testing Library (frontend) |
+| Deployment | Docker, Docker Compose, nginx, Docker Hub, AWS EC2 |
 
 <p align="right"><a href="#top">⬆ Back to top</a></p>
 
@@ -76,9 +80,10 @@ flowchart LR
 
 ```text
 event-ticket-booking/
-|-- backend/     Express API, Prisma schema and migrations, tests, seed script
-|-- frontend/    React app
-|-- prompts/     Exported AI chat conversations
+|-- backend/              Express API, Prisma schema and migrations, tests, seed script, Dockerfile
+|-- frontend/             React app, Dockerfile, nginx.conf
+|-- prompts/              Exported AI chat conversations
+|-- docker-compose.yml    Runs the backend and frontend containers
 |-- README.md
 ```
 
@@ -153,6 +158,53 @@ npm run dev
 
 <p align="right"><a href="#top">⬆ Back to top</a></p>
 
+<a id="deploy"></a>
+
+## ☁️ Deployment (AWS EC2 + Docker)
+
+The live app runs at **http://13.202.72.114** on one AWS EC2 instance (Amazon Linux 2023, t3.small) with an Elastic IP, so the address does not change when the instance restarts.
+
+```mermaid
+flowchart LR
+    U[Browser] -->|port 80| N[frontend container: nginx]
+    N -->|serves React build| U
+    N -->|/api requests| A[backend container: Express API]
+    A --> V[(Docker volume: SQLite file)]
+```
+
+- **Images:** built on my PC and pushed to Docker Hub as `adarshwithdocker/event-ticket-booking:backend` and `adarshwithdocker/event-ticket-booking:frontend`. The EC2 server only pulls them, so the small instance does not need to build anything.
+- **Frontend container:** nginx serves the React build and forwards `/api` requests to the backend container, so the browser talks to one address only.
+- **Backend container:** runs `prisma migrate deploy`, then starts the API.
+- **Data:** SQLite is stored in a Docker volume, so data survives container restarts.
+- **Network:** only port 80 (HTTP) is open to the internet, plus SSH for the admin.
+
+**Build and push (on my PC):**
+
+```bash
+docker build -t adarshwithdocker/event-ticket-booking:backend ./backend
+docker build -t adarshwithdocker/event-ticket-booking:frontend ./frontend
+docker push adarshwithdocker/event-ticket-booking:backend
+docker push adarshwithdocker/event-ticket-booking:frontend
+```
+
+**Run (on EC2, in a folder with `docker-compose.yml` and a `.env` file):**
+
+```bash
+docker compose up -d
+docker compose exec backend npm run seed   # demo data, first time only
+```
+
+The server `.env` holds two values and is never committed:
+
+| Variable | Meaning |
+|---|---|
+| `JWT_SECRET` | Random secret used to sign tokens (`openssl rand -hex 32`) |
+| `PUBLIC_HOST` | Public address of the server, used for the CORS setting |
+
+**Known limits:** the site uses HTTP only (no HTTPS), and the demo data can be changed by anyone who logs in as admin.
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
+
 <a id="s4"></a>
 
 ## 📜 Scripts
@@ -176,7 +228,7 @@ npm run dev
 
 ## 🔌 API endpoints
 
-Base URL: `http://localhost:3000`. Every endpoint except health, register and login needs the header `Authorization: Bearer <token>`. Errors look like `{ "error": "message" }`.
+Base URL: `http://localhost:3000` locally, `http://13.202.72.114` on the live server. Every endpoint except health, register and login needs the header `Authorization: Bearer <token>`. Errors look like `{ "error": "message" }`.
 
 | Method | Path | Who | Request | Success | Errors |
 |---|---|---|---|---|---|
@@ -238,11 +290,14 @@ Categories: `concert`, `conference`, `sports`, `theatre`. Booking status: `CONFI
 - **Safe login:** the same error for an unknown email and a wrong password, and a password comparison runs in both cases to reduce timing leaks.
 - **Validation with Zod:** bad input is rejected before it reaches the business logic.
 - **Separate test database:** tests never touch development data.
+- **One public port:** nginx serves the frontend and proxies `/api`, so the backend is not exposed directly.
+- **Images built locally:** the small EC2 server pulls ready images from Docker Hub instead of building them.
 
 **Known trade-offs**
 - SQLite keeps setup simple but allows only one write at a time.
 - The token is stored in `localStorage`, which is simple but readable by injected scripts (XSS).
 - Prices are stored as floating-point numbers. A real payment system should use integers (paise or cents) or a decimal type.
+- The live site uses plain HTTP. A real product should add HTTPS with a domain name.
 
 <p align="right"><a href="#top">⬆ Back to top</a></p>
 
@@ -385,6 +440,7 @@ Ran all test suites.
 - [ ] Home page at 375 px width (mobile)
 - [ ] Terminal: backend tests with coverage
 - [ ] Terminal: frontend tests passing
+- [ ] Live app opened at http://13.202.72.114
 
 </details>
 
@@ -396,7 +452,7 @@ Ran all test suites.
 
 ### Tools used
 
-- Claude (used for most of the project: tests, code, refactoring, debugging and README)
+- Claude (used for most of the project: tests, code, refactoring, debugging, deployment steps and README)
 
 ### How I used them
 
@@ -409,13 +465,14 @@ AI suggested tests, implementations and refactors. I created the files, ran the 
 
 I was new to Node and TypeScript. Claude helped me learn step by step.
 For example, it compared Controller, Service and Repository with Spring Boot, so I understood them faster.
-It also helped me set up tools like Prisma, JWT, Vite and Tailwind.
+It also helped me set up tools like Prisma, JWT, Vite and Tailwind, and guided me through the Docker and EC2 deployment one step at a time.
 
 **What problems I faced**
 
 AI was not always correct, so I had to check its work.
 For example, the health API was first made at `/health`, but the task needed `/api/health`.
 Some mistakes were mine. For example, `mkdir -p` did not work in PowerShell, so I used commas instead.
+During deployment, a Docker push timed out and an IP placeholder was pasted by mistake, so I read the error messages and fixed each one.
 I ran the tests, checked `git status` and tested the app in the browser.
 
 **What I learned from TDD**
