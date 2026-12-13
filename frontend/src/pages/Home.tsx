@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../api/client'
 import { BookingModal } from '../components/BookingModal'
 import { EventCard } from '../components/EventCard'
+import { Skeleton } from '../components/Skeleton'
 import { Toast, type ToastData } from '../components/Toast'
 import type { EventItem } from '../types/event'
 
@@ -97,7 +98,7 @@ export function Home() {
       </form>
 
       {loading ? (
-        <p className="text-gray-600">{'Loading events\u2026'}</p>
+        <Skeleton label="Loading events" />
       ) : error ? (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-red-700">{error}</p>
       ) : events.length === 0 ? (
