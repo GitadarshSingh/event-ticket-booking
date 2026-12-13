@@ -1,5 +1,6 @@
-﻿import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../api/client'
+import { Skeleton } from '../components/Skeleton'
 import { Toast, type ToastData } from '../components/Toast'
 import type { EventItem } from '../types/event'
 import {
@@ -323,7 +324,7 @@ export function AdminPage() {
       )}
 
       {loading ? (
-        <p className="text-gray-600">{'Loading events\u2026'}</p>
+        <Skeleton label="Loading events" variant="row" count={3} />
       ) : error ? (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-red-700">{error}</p>
       ) : events.length === 0 ? (
