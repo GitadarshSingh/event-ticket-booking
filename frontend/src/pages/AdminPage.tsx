@@ -202,6 +202,7 @@ export function AdminPage() {
         body: JSON.stringify({ seats: Number(seatsValue) }),
       })
       closeSeats()
+      setFormError('')
       setToast({ type: 'success', message: 'Seats added' })
       setReloadKey((k) => k + 1)
     } catch (err) {
@@ -219,28 +220,28 @@ export function AdminPage() {
         {textFields.slice(0, 3).map((f) => (
           <div key={f.name}>
             <label htmlFor={f.name} className={labelClass}>{f.label}</label>
-            <input id={f.name} type={f.type} value={form[f.name]} onChange={(e) => change(f.name, e.target.value)} className={boxClass} />
-            {errors[f.name] && <p className={errorClass}>{errors[f.name]}</p>}
+            <input id={f.name} type={f.type} value={form[f.name]} onChange={(e) => change(f.name, e.target.value)} aria-invalid={Boolean(errors[f.name])} aria-describedby={errors[f.name] ? `${f.name}-error` : undefined} className={boxClass} />
+            {errors[f.name] && <p id={`${f.name}-error`} className={errorClass}>{errors[f.name]}</p>}
           </div>
         ))}
 
         <div>
           <label htmlFor="category" className={labelClass}>Category</label>
-          <select id="category" value={form.category} onChange={(e) => change('category', e.target.value)} className={boxClass}>
+          <select id="category" value={form.category} onChange={(e) => change('category', e.target.value)} aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? 'category-error' : undefined} className={boxClass}>
             <option value="">Select category</option>
             <option value="concert">Concert</option>
             <option value="conference">Conference</option>
             <option value="sports">Sports</option>
             <option value="theatre">Theatre</option>
           </select>
-          {errors.category && <p className={errorClass}>{errors.category}</p>}
+          {errors.category && <p id="category-error" className={errorClass}>{errors.category}</p>}
         </div>
 
         {textFields.slice(3).map((f) => (
           <div key={f.name}>
             <label htmlFor={f.name} className={labelClass}>{f.label}</label>
-            <input id={f.name} type={f.type} value={form[f.name]} onChange={(e) => change(f.name, e.target.value)} className={boxClass} />
-            {errors[f.name] && <p className={errorClass}>{errors[f.name]}</p>}
+            <input id={f.name} type={f.type} value={form[f.name]} onChange={(e) => change(f.name, e.target.value)} aria-invalid={Boolean(errors[f.name])} aria-describedby={errors[f.name] ? `${f.name}-error` : undefined} className={boxClass} />
+            {errors[f.name] && <p id={`${f.name}-error`} className={errorClass}>{errors[f.name]}</p>}
           </div>
         ))}
 
